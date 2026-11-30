@@ -41,7 +41,7 @@ export default function DownloadSafetyModal({ isOpen, onClose, item }: Props) {
   return (
     <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-[70] p-4 backdrop-blur-md" onClick={onClose}>
       <div 
-        className="bg-[#1a1236] rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl relative border border-violet-500/30"
+        className="bg-[#1a1236] rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl relative border border-violet-500/30"
         onClick={e => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -83,7 +83,9 @@ export default function DownloadSafetyModal({ isOpen, onClose, item }: Props) {
           {/* Interactive Install Path Helper (1-Click) */}
           <InstallPathHelper 
             category={item.category} 
+            tags={item.tags}
             version={item.version} 
+            customGuide={item.customInstallGuide}
             compact={true} 
           />
 

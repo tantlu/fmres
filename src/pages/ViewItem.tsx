@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db, checkIsSandbox, appId } from '../firebase';
-import { type ResourceItem } from '../types';
+import { type ResourceItem, type CustomItemInstallGuide } from '../types';
 import { DEFAULT_RESOURCES } from '../defaultData';
 import DetailPage from '../components/modals/DetailPage';
 import DonateModal from '../components/modals/DonateModal';
@@ -29,9 +29,34 @@ export default function ViewItem({ isAdmin, onDuplicate, onEdit }: ViewItemProps
     }
   };
 
+  const handleSaveCustomGuide = async (targetItem: ResourceItem, customGuide: CustomItemInstallGuide) => {
+    const updatedItem: ResourceItem = { ...targetItem, customInstallGuide: customGuide };
+    setItem(updatedItem);
+    if (isAdmin && db && targetItem.id) {
+      try {
+        const docRef = checkIsSandbox()
+          ? doc(db, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', targetItem.id)
+          : doc(db, 'fm_resources_v1', targetItem.id);
+        await updateDoc(docRef, { customInstallGuide: customGuide });
+      } catch (e) {
+        console.warn('Lưu customInstallGuide lên Firestore thất bại (đã cập nhật local):', e);
+      }
+    }
+  };
+
   useEffect(() => {
     const fetchItem = async () => {
       if (!id) return;
+      if (!db) {
+        const defaultItem = DEFAULT_RESOURCES.find(d => d.id === id);
+        if (defaultItem) {
+          setItem(defaultItem);
+        } else {
+          navigate('/', { replace: true });
+        }
+        setLoading(false);
+        return;
+      }
       try {
         const docRef = checkIsSandbox() 
           ? doc(db, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', id) 
@@ -82,6 +107,7 @@ export default function ViewItem({ isAdmin, onDuplicate, onEdit }: ViewItemProps
         onDonate={() => setIsDonateOpen(true)}
         onDuplicate={onDuplicate}
         onEdit={onEdit}
+        onSaveCustomGuide={handleSaveCustomGuide}
       />
       <DonateModal 
         isOpen={isDonateOpen} 

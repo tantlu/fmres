@@ -2,12 +2,16 @@ import { useState } from 'react';
 import { LogIn, Lock, Mail, X } from 'lucide-react';
 import { signInWithEmailAndPassword, type Auth, signOut, signInAnonymously } from 'firebase/auth';
 
-export default function LoginModal({ isOpen, onClose, auth, adminEmail }: { isOpen: boolean; onClose: () => void; auth: Auth; adminEmail: string }) {
+export default function LoginModal({ isOpen, onClose, auth, adminEmail }: { isOpen: boolean; onClose: () => void; auth: Auth | null; adminEmail: string }) {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) {
+      alert("Firebase chưa được cấu hình. Vui lòng thiết lập biến môi trường VITE_FIREBASE_*.");
+      return;
+    }
     try {
       const cred = await signInWithEmailAndPassword(auth, email, pass);
       if (cred.user.email !== adminEmail) {

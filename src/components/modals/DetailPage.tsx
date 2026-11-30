@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Coffee, Download, Eye, Heart, Calendar, Clock, Share2, Check, FileText, Copy, Edit } from 'lucide-react';
-import { type ResourceItem } from '../../types';
+import { type ResourceItem, type CustomItemInstallGuide } from '../../types';
 import DownloadSafetyModal from './DownloadSafetyModal';
 import InstallPathHelper from '../InstallPathHelper';
 import { getProviderName, sanitizeGameVersion } from '../../utils';
@@ -12,6 +12,7 @@ interface DetailPageProps {
   onDonate: () => void;
   onDuplicate?: (item: ResourceItem) => void;
   onEdit?: (item: ResourceItem) => void;
+  onSaveCustomGuide?: (item: ResourceItem, customGuide: CustomItemInstallGuide) => void;
 }
 
 export default function DetailPage({ 
@@ -20,7 +21,8 @@ export default function DetailPage({
   onClose, 
   onDonate, 
   onDuplicate, 
-  onEdit 
+  onEdit,
+  onSaveCustomGuide
 }: DetailPageProps) {
   const [showSafetyModal, setShowSafetyModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -235,7 +237,13 @@ export default function DetailPage({
           {/* Install Path Helper if needed */}
           {!isArticle && (
             <div className="mt-4">
-              <InstallPathHelper category={item.category} />
+              <InstallPathHelper 
+                category={item.category} 
+                tags={item.tags}
+                version={item.version}
+                customGuide={item.customInstallGuide}
+                onSaveItemCustomGuide={onSaveCustomGuide ? (cg) => onSaveCustomGuide(item, cg) : undefined}
+              />
             </div>
           )}
 

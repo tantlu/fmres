@@ -16,6 +16,28 @@ export type GameVersion = 'All' | 'FM27' | 'FM26' | 'FM24' | 'FM23' | 'FM Cũ h�
 
 export const GAME_VERSIONS: GameVersion[] = ['All', 'FM27', 'FM26', 'FM24', 'FM23', 'FM Cũ hơn'];
 
+export interface InstallGuideConfig {
+  id: string;              // Slug key, e.g. 'face', 'kits', 'logo', 'tactics', 'skin', 'viet-hoa', 'database', 'mods'
+  label: string;           // Display name, e.g. 'Face', 'Kits', 'Logo'
+  aliases?: string[];      // Matching keywords/tags
+  subfolder: string;       // Default subfolder under Sports Interactive/Football Manager YYYY/
+  winPathOverride?: string;// Optional full or template Windows path (supports {YEAR}, {SUBFOLDER})
+  macPathOverride?: string;// Optional full or template macOS path (supports {YEAR}, {SUBFOLDER})
+  note: string;            // Special note for this mod type
+  steps: string[];         // Step-by-step installation checklist (supports {YEAR}, {SUBFOLDER}, {OS})
+  isCustomTag?: boolean;   // User-created tag template
+}
+
+export interface CustomItemInstallGuide {
+  enabled: boolean;
+  tagKey?: string;
+  subfolder?: string;
+  winPathOverride?: string;
+  macPathOverride?: string;
+  note?: string;
+  steps?: string[];
+}
+
 export interface ResourceItem {
   id?: string;
   title: string;
@@ -27,6 +49,7 @@ export interface ResourceItem {
   downloadLink?: string; // Không bắt buộc đối với bài viết
   description: string;
   instructions?: string;
+  customInstallGuide?: CustomItemInstallGuide;
   views: number;
   likes: number;
   date: string;

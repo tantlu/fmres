@@ -76,13 +76,18 @@ export default function App() {
 
   // 2. Auth & Data Logic
   useEffect(() => {
+    if (!auth) {
+      queueMicrotask(() => setIsAuthReady(true));
+      return;
+    }
+    const firebaseAuth = auth;
     const init = async () => {
       try {
         const globalToken = (window as unknown as Record<string, unknown>)['__initial_auth_token'] as string | undefined;
         if (globalToken) {
-          await signInWithCustomToken(auth, globalToken);
+          await signInWithCustomToken(firebaseAuth, globalToken);
         } else {
-          await signInAnonymously(auth);
+          await signInAnonymously(firebaseAuth);
         }
       } catch (e) {
         console.error("Auth init notice:", e);
@@ -91,7 +96,7 @@ export default function App() {
       }
     };
     init();
-    return onAuthStateChanged(auth, (u) => { 
+    return onAuthStateChanged(firebaseAuth, (u) => { 
       setUser(u); 
       setIsAuthReady(true); 
     });
@@ -99,8 +104,16 @@ export default function App() {
 
   useEffect(() => {
     if (!isAuthReady) return;
+    const colRef = getCollectionRef();
+    if (!colRef) {
+      queueMicrotask(() => {
+        setIsLoading(false);
+        setItems(prev => prev.length === 0 ? DEFAULT_RESOURCES : prev);
+      });
+      return;
+    }
     try {
-      const unsubscribe = onSnapshot(getCollectionRef(), (snapshot) => {
+      const unsubscribe = onSnapshot(colRef, (snapshot) => {
         setPermissionError(false);
         setIsLoading(false);
         if (!snapshot.empty) {
@@ -135,10 +148,14 @@ export default function App() {
       });
     }
   }, [isAuthReady]);
-  const handleLogout = async () => { await signOut(auth); await signInAnonymously(auth); };
+  const handleLogout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    await signInAnonymously(auth);
+  };
   
   const handleSaveItem = async (data: ResourceItem) => {
-    if (!user) return;
+    if (!user || !db) return;
     try {
       if (editingItem && editingItem.id) {
         const docRef = checkIsSandbox() ? doc(db, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', editingItem.id) : doc(db, 'fm_resources_v1', editingItem.id);
@@ -146,7 +163,10 @@ export default function App() {
         delete updateData.id;
         await updateDoc(docRef, updateData);
       } else {
-        await addDoc(getCollectionRef(), { ...data, createdAt: serverTimestamp() });
+        const colRef = getCollectionRef();
+        if (colRef) {
+          await addDoc(colRef, { ...data, createdAt: serverTimestamp() });
+        }
       }
       setIsEditModalOpen(false); setEditingItem(null);
     } catch (error: unknown) { alert(error instanceof Error ? error.message : String(error)); }
@@ -170,11 +190,14 @@ export default function App() {
 
       let newId = `dup-${Date.now()}`;
       try {
-        const docRef = await addDoc(getCollectionRef(), {
-          ...newResourceData,
-          createdAt: serverTimestamp()
-        });
-        if (docRef?.id) newId = docRef.id;
+        const colRef = getCollectionRef();
+        if (colRef) {
+          const docRef = await addDoc(colRef, {
+            ...newResourceData,
+            createdAt: serverTimestamp()
+          });
+          if (docRef?.id) newId = docRef.id;
+        }
       } catch (firestoreErr) {
         console.warn("Firestore duplicate fallback to local:", firestoreErr);
       }
@@ -198,8 +221,10 @@ export default function App() {
   const handleDeleteItem = async (id: string) => {
      if(!confirm("Xác nhận xóa nội dung này?")) return;
      try {
-       const docRef = checkIsSandbox() ? doc(db, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', id) : doc(db, 'fm_resources_v1', id);
-       await deleteDoc(docRef);
+       if (db) {
+         const docRef = checkIsSandbox() ? doc(db, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', id) : doc(db, 'fm_resources_v1', id);
+         await deleteDoc(docRef);
+       }
        setItems(prev => prev.filter(item => item.id !== id));
      } catch (e) {
        console.error("Xóa thất bại:", e);
@@ -210,6 +235,10 @@ export default function App() {
   
   const handleLikeItem = async (item: ResourceItem) => {
     if (!item.id) return;
+    if (!db) {
+      setItems(prev => prev.map(i => i.id === item.id ? { ...i, likes: (i.likes || 0) + 1 } : i));
+      return;
+    }
     try {
       const docRef = checkIsSandbox() ? doc(db, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', item.id) : doc(db, 'fm_resources_v1', item.id);
       await updateDoc(docRef, { likes: increment(1) });
@@ -223,11 +252,15 @@ export default function App() {
   const handleViewDetail = (item: ResourceItem) => {
     if (item.id) {
        // Tăng view ở background
-       const docRef = checkIsSandbox() ? doc(db, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', item.id) : doc(db, 'fm_resources_v1', item.id);
-       updateDoc(docRef, { views: increment(1) }).catch(() => {
-         // Optimistic
+       if (db) {
+         const docRef = checkIsSandbox() ? doc(db, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', item.id) : doc(db, 'fm_resources_v1', item.id);
+         updateDoc(docRef, { views: increment(1) }).catch(() => {
+           // Optimistic
+           setItems(prev => prev.map(i => i.id === item.id ? { ...i, views: (i.views || 0) + 1 } : i));
+         });
+       } else {
          setItems(prev => prev.map(i => i.id === item.id ? { ...i, views: (i.views || 0) + 1 } : i));
-       });
+       }
        
        // Chuyển hướng URL
        navigate(`/item/${item.id}`);
