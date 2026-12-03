@@ -41,8 +41,23 @@ export default function Header({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const modCategories: Category[] = ['Việt hóa', 'Face', 'Logo', 'Kits', 'Database', 'Mods', 'FM Version'];
+  const modCategories: Category[] = ['Face', 'Logo', 'Kits', 'Database', 'Mods', 'FM Version'];
   const isModActive = modCategories.includes(selectedCategory);
+
+  const renderVietnamFlag = () => (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex items-center justify-center w-[20px] h-[14px] rounded-[2px] overflow-hidden shadow-sm border border-red-800/30 vn-flag-wave shrink-0"
+    >
+      <svg viewBox="0 0 30 20" className="w-full h-full block">
+        <rect width="30" height="20" fill="#DA251D" />
+        <polygon
+          points="15,4 16.76,9.41 22.45,9.41 17.85,12.75 19.61,18.16 15,14.82 10.39,18.16 12.15,12.75 7.55,9.41 13.24,9.41"
+          fill="#FFCD00"
+        />
+      </svg>
+    </span>
+  );
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#FAFBFC] border-b border-slate-200/90">
@@ -126,14 +141,15 @@ export default function Header({
 
           <button
             type="button"
-            onClick={() => navigate(`/${toSlug('Database cầu thủ')}`)}
-            className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-              selectedCategory === 'Database cầu thủ'
-                ? 'border-[#2563EB] text-[#0F172A] font-semibold'
-                : 'border-transparent text-slate-600 hover:text-[#0F172A]'
+            onClick={() => navigate(`/${toSlug('Việt hóa')}`)}
+            className={`py-4 border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 group ${
+              selectedCategory === 'Việt hóa'
+                ? 'border-[#DA251D] text-[#B91C1C] font-bold'
+                : 'border-transparent text-slate-700 hover:text-[#B91C1C]'
             }`}
           >
-            Database
+            {renderVietnamFlag()}
+            <span>Việt hóa</span>
           </button>
 
           <button
@@ -265,20 +281,26 @@ export default function Header({
       {/* Compact Mobile Navigation Tabs */}
       <div className="lg:hidden border-t border-slate-200 bg-[#FAFBFC]">
         <div className="flex overflow-x-auto px-4 gap-4 scrollbar-hide">
-          {CATEGORIES.map(cat => {
+          {CATEGORIES.filter(c => c !== 'Database cầu thủ').map(cat => {
             const isActive = selectedCategory === cat;
+            const isVietHoa = cat === 'Việt hóa';
             return (
               <button
                 key={cat}
                 type="button"
                 onClick={() => cat === 'All' ? navigate('/') : navigate(`/${toSlug(cat)}`)}
-                className={`whitespace-nowrap py-2.5 text-xs font-medium border-b-2 transition-colors shrink-0 ${
+                className={`whitespace-nowrap py-2.5 text-xs font-medium border-b-2 transition-colors shrink-0 flex items-center gap-1.5 ${
                   isActive 
-                    ? 'border-[#2563EB] text-[#0F172A] font-semibold' 
-                    : 'border-transparent text-slate-500 hover:text-[#0F172A]'
+                    ? isVietHoa
+                      ? 'border-[#DA251D] text-[#B91C1C] font-bold'
+                      : 'border-[#2563EB] text-[#0F172A] font-semibold' 
+                    : isVietHoa
+                      ? 'border-transparent text-slate-700 hover:text-[#B91C1C]'
+                      : 'border-transparent text-slate-500 hover:text-[#0F172A]'
                 }`}
               >
-                {cat === 'All' ? 'Trang chủ' : cat === 'Database cầu thủ' ? 'Database' : cat}
+                {isVietHoa && renderVietnamFlag()}
+                <span>{cat === 'All' ? 'Trang chủ' : cat}</span>
               </button>
             );
           })}

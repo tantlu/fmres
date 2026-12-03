@@ -270,6 +270,22 @@ export default function AdminModal({ isOpen, onClose, initialData, onSave, onDup
                   })}
                 </div>
               </div>
+
+              <label className="flex items-center gap-2.5 p-2.5 rounded-lg bg-[#F1F4F8] border border-slate-200 cursor-pointer hover:border-[#2563EB]/50 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={Boolean(formData.isStarterPack)}
+                  onChange={e => setFormData({
+                    ...formData,
+                    isStarterPack: e.target.checked,
+                    starterOrder: e.target.checked ? (formData.starterOrder ?? 99) : null,
+                  })}
+                  className="w-4 h-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
+                />
+                <span className="text-xs font-semibold text-[#0F172A]">
+                  Ghim vào Gói Mod Thiết Yếu (Starter Pack đầu trang)
+                </span>
+              </label>
             </div>
           </div>
 

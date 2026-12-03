@@ -54,6 +54,8 @@ export interface ResourceItem {
   likes: number;
   date: string;
   isHot?: boolean;
+  isStarterPack?: boolean;
+  starterOrder?: number | null;
   createdAt?: { seconds: number; nanoseconds?: number } | null | Record<string, unknown>;
   donateLink?: string;
   bankName?: string;

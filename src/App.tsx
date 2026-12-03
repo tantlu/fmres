@@ -19,6 +19,9 @@ import DonateModal from './components/modals/DonateModal';
 import CommandPalette from './components/CommandPalette';
 import ViewItem from './pages/ViewItem';
 import PlayerDatabaseView from './components/PlayerDatabaseView';
+import StarterPackModal from './components/modals/StarterPackModal';
+
+const STARTER_PACK_STORAGE_KEY = 'fm_hub_starter_pack_v1';
 
 export default function App() {
   // State quản lý dữ liệu danh sách
@@ -42,7 +45,20 @@ export default function App() {
   const [showPolicyModal, setShowPolicyModal] = useState(false);
   const [donateItem, setDonateItem] = useState<ResourceItem | null>(null);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<{ text: string; actionItem?: ResourceItem } | null>(null);
+  const [isStarterPackModalOpen, setIsStarterPackModalOpen] = useState(false);
+  const [localStarterPackIds, setLocalStarterPackIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(STARTER_PACK_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return [];
+  });
+  const [toastMessage, setToastMessage] = useState<{ text: string; subtext?: string; actionItem?: ResourceItem } | null>(null);
 
   // Auto-dismiss toast
   useEffect(() => {
@@ -169,6 +185,67 @@ export default function App() {
     await signInAnonymously(auth);
   };
   
+  const effectiveStarterPackIds = useMemo(() => {
+    const pinnedFromItems = items
+      .filter(i => i.isStarterPack && i.id)
+      .sort((a, b) => (a.starterOrder ?? 999) - (b.starterOrder ?? 999))
+      .map(i => i.id!);
+    if (pinnedFromItems.length > 0) return pinnedFromItems;
+    const existingIds = new Set(items.map(i => i.id).filter(Boolean));
+    return localStarterPackIds.filter(id => existingIds.has(id));
+  }, [items, localStarterPackIds]);
+
+  const handleSaveStarterPack = async (selectedIds: string[]) => {
+    if (!isAdmin) return;
+    setLocalStarterPackIds(selectedIds);
+    try {
+      localStorage.setItem(STARTER_PACK_STORAGE_KEY, JSON.stringify(selectedIds));
+    } catch {
+      // Ignore storage write errors
+    }
+
+    const changedItems = items.filter(item => {
+      if (!item.id) return false;
+      const idx = selectedIds.indexOf(item.id);
+      const nextPinned = idx !== -1;
+      const nextOrder = idx !== -1 ? idx : null;
+      return Boolean(item.isStarterPack) !== nextPinned || (item.starterOrder ?? null) !== nextOrder;
+    });
+
+    setItems(prev => prev.map(item => {
+      if (!item.id) return item;
+      const idx = selectedIds.indexOf(item.id);
+      return {
+        ...item,
+        isStarterPack: idx !== -1,
+        starterOrder: idx !== -1 ? idx : null,
+      };
+    }));
+
+    if (db && changedItems.length > 0) {
+      const firestoreDb = db;
+      await Promise.all(
+        changedItems.map(item => {
+          const idx = selectedIds.indexOf(item.id!);
+          const docRef = checkIsSandbox()
+            ? doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'fm_resources_v1', item.id!)
+            : doc(firestoreDb, 'fm_resources_v1', item.id!);
+          return updateDoc(docRef, {
+            isStarterPack: idx !== -1,
+            starterOrder: idx !== -1 ? idx : null,
+          }).catch(() => undefined);
+        })
+      );
+    }
+
+    setToastMessage({
+      text: selectedIds.length > 0
+        ? `Đã cập nhật Gói Mod Thiết Yếu (${selectedIds.length} mục)`
+        : 'Đã khôi phục Gói Mod Thiết Yếu mặc định',
+      subtext: 'Thay đổi đã được áp dụng ngay tại trang chủ',
+    });
+  };
+
   const handleSaveItem = async (data: ResourceItem) => {
     if (!user || !db) return;
     try {
@@ -402,6 +479,9 @@ export default function App() {
               onViewDetail={handleViewDetail}
               onDownload={(item) => setSafetyModalItem(item)}
               selectedCategory={selectedCategory}
+              isAdmin={isAdmin || false}
+              starterPackIds={effectiveStarterPackIds}
+              onEditStarterPack={() => setIsStarterPackModalOpen(true)}
             />
             <main id="resource-list-section" className="flex-grow container mx-auto px-4 sm:px-6 pt-6 pb-14">
               
@@ -513,6 +593,13 @@ export default function App() {
         onSelectCategory={(cat) => navigate(cat === 'All' ? '/' : `/${toSlug(cat as Category)}`)}
         onSelectVersion={(v) => setFilterVersion(v)}
       />
+      <StarterPackModal
+        isOpen={isStarterPackModalOpen}
+        onClose={() => setIsStarterPackModalOpen(false)}
+        items={items}
+        currentIds={effectiveStarterPackIds}
+        onSave={handleSaveStarterPack}
+      />
 
       {/* Toast Notification */}
       {toastMessage && (
@@ -522,7 +609,7 @@ export default function App() {
           </div>
           <div className="text-xs">
             <p className="font-semibold text-[#0F172A] line-clamp-1">{toastMessage.text}</p>
-            <p className="text-[11px] text-slate-500">Bản sao đã được tạo với lượt xem &amp; yêu thích đặt lại 0</p>
+            <p className="text-[11px] text-slate-500">{toastMessage.subtext || 'Bản sao đã được tạo với lượt xem & yêu thích đặt lại 0'}</p>
           </div>
           {toastMessage.actionItem && (
             <button

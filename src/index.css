@@ -84,3 +84,20 @@ h1, h2, h3, .font-display {
 ::-webkit-scrollbar-thumb:hover {
   background: #2563EB;
 }
+
+/* Vietnamese Flag Subtle Waving Effect (GPU transform only, zero lag) */
+@keyframes vnFlagWave {
+  0%, 100% {
+    transform: perspective(120px) rotateY(-4deg) skewY(0deg);
+  }
+  50% {
+    transform: perspective(120px) rotateY(8deg) skewY(-2deg);
+  }
+}
+
+.vn-flag-wave {
+  transform-origin: left center;
+  animation: vnFlagWave 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, ArrowRight, BookOpen, FolderCheck, ChevronDown, Database, ShieldCheck } from 'lucide-react';
+import { Download, ArrowRight, BookOpen, FolderCheck, ChevronDown, Database, ShieldCheck, Edit } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { type ResourceItem, type Category, toSlug } from '../types';
 import { DEFAULT_RESOURCES } from '../defaultData';
@@ -11,9 +11,20 @@ interface HeroProps {
   onViewDetail?: (item: ResourceItem) => void;
   onDownload?: (item: ResourceItem) => void;
   selectedCategory?: Category;
+  isAdmin?: boolean;
+  starterPackIds?: string[];
+  onEditStarterPack?: () => void;
 }
 
-export default function Hero({ items = [], onViewDetail, onDownload, selectedCategory = 'All' }: HeroProps) {
+export default function Hero({
+  items = [],
+  onViewDetail,
+  onDownload,
+  selectedCategory = 'All',
+  isAdmin = false,
+  starterPackIds = [],
+  onEditStarterPack
+}: HeroProps) {
   const navigate = useNavigate();
   const [showQuickGuide, setShowQuickGuide] = useState(false);
   const [quickGuideCat, setQuickGuideCat] = useState<string>('Face');
@@ -32,10 +43,16 @@ export default function Hero({ items = [], onViewDetail, onDownload, selectedCat
     downloadablePool[0] ||
     pool[0];
 
-  // Starter Pack (3 essential mods excluding flagship)
-  const starterPack = downloadablePool
-    .filter(i => i.id !== flagshipResource?.id)
-    .slice(0, 3);
+  // Starter Pack (admin custom selection or default 3 essential mods excluding flagship)
+  const customStarterPack = starterPackIds
+    .map(id => pool.find(item => item.id === id))
+    .filter((item): item is ResourceItem => Boolean(item));
+
+  const starterPack = customStarterPack.length > 0
+    ? customStarterPack
+    : downloadablePool
+        .filter(i => i.id !== flagshipResource?.id)
+        .slice(0, 3);
 
   const countByCat = (cat: Category) =>
     pool.filter(i => i.category === cat || (Array.isArray(i.tags) && i.tags.includes(cat))).length;
@@ -251,17 +268,31 @@ export default function Hero({ items = [], onViewDetail, onDownload, selectedCat
           <div className="lg:col-span-5 flex flex-col justify-between gap-4">
             {/* Essential Starter Mods List */}
             <div className="bg-[#FAFBFC] border border-slate-200/90 rounded-lg p-4 flex-1 flex flex-col justify-between shadow-sm">
-              <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-200">
+              <div className="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-slate-200">
                 <h2 className="font-display font-bold text-lg uppercase tracking-wide text-[#0F172A]">
                   Gói Mod Thiết Yếu (Starter Pack)
                 </h2>
-                <span className="text-[11px] font-mono font-semibold text-[#2563EB]">Tải nhanh 1-Click</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  {isAdmin && onEditStarterPack && (
+                    <button
+                      type="button"
+                      onClick={onEditStarterPack}
+                      className="text-[11px] font-semibold text-[#1D4ED8] hover:text-white bg-[#EFF6FF] hover:bg-[#2563EB] border border-blue-200 px-2 py-1 rounded flex items-center gap-1 transition-colors whitespace-nowrap"
+                      title="Chỉnh sửa danh sách mod thiết yếu"
+                    >
+                      <Edit size={11} />
+                      <span>Sửa gói mod</span>
+                    </button>
+                  )}
+                  <span className="text-[11px] font-mono font-semibold text-[#2563EB] hidden sm:inline">Tải nhanh 1-Click</span>
+                </div>
               </div>
 
               <div className="divide-y divide-slate-200/80">
                 {starterPack.map((mod) => {
                   const ver = sanitizeGameVersion(mod.version);
                   const prov = getProviderName(mod.downloadLink);
+                  const hasDownload = Boolean(mod.downloadLink && mod.downloadLink.trim() !== '' && mod.downloadLink !== '#');
                   return (
                     <div
                       key={mod.id || mod.title}
@@ -304,17 +335,31 @@ export default function Hero({ items = [], onViewDetail, onDownload, selectedCat
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDownloadItem(mod);
-                        }}
-                        className="shrink-0 p-2 rounded-md bg-[#F1F4F8] hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-slate-200 transition-colors"
-                        title={`Tải về ${mod.title}`}
-                      >
-                        <Download size={14} />
-                      </button>
+                      {hasDownload ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDownloadItem(mod);
+                          }}
+                          className="shrink-0 p-2 rounded-md bg-[#F1F4F8] hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-slate-200 transition-colors"
+                          title={`Tải về ${mod.title}`}
+                        >
+                          <Download size={14} />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenItem(mod);
+                          }}
+                          className="shrink-0 p-2 rounded-md bg-[#F1F4F8] hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-slate-200 transition-colors"
+                          title={`Xem chi tiết ${mod.title}`}
+                        >
+                          <BookOpen size={14} />
+                        </button>
+                      )}
                     </div>
                   );
                 })}
