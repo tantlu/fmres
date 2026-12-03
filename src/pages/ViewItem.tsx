@@ -90,10 +90,10 @@ export default function ViewItem({ isAdmin, onDuplicate, onEdit }: ViewItemProps
   }, [id, navigate]);
 
   if (loading) return (
-    <div className="min-h-screen bg-[#090d16] flex items-center justify-center">
+    <div className="min-h-screen bg-[#F1F4F8] flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 border-2 border-slate-700 border-t-emerald-400 rounded-full animate-spin"></div>
-        <p className="text-slate-400 text-xs font-medium">Đang tải bài viết...</p>
+        <div className="w-8 h-8 border-2 border-slate-300 border-t-[#2563EB] rounded-full animate-spin"></div>
+        <p className="text-[#475569] text-xs font-medium">Đang tải tài nguyên...</p>
       </div>
     </div>
   );

@@ -113,7 +113,7 @@ export function parseExcelOrCsvData(data: ArrayBuffer | Uint8Array): ParseResult
       : ['Cần tích lũy thêm kinh nghiệm thi đấu đỉnh cao'];
 
     const image = String(getVal('image', 'anh', 'avatar', 'photo') || 
-      'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80').trim();
+      '/images/fm_training_wonderkids_1796295216696.jpg').trim();
 
     // Attributes (1-20)
     const getAttr = (fallback: number, ...keys: string[]): number => {

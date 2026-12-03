@@ -28,9 +28,9 @@ export default function Header({
 }: HeaderProps) {
   const navigate = useNavigate();
   const [isModsMenuOpen, setIsModsMenuOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -41,145 +41,67 @@ export default function Header({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const modCategories: Category[] = ['Face', 'Logo', 'Kits', 'Database', 'Mods', 'FM Version'];
+  const modCategories: Category[] = ['Việt hóa', 'Face', 'Logo', 'Kits', 'Database', 'Mods', 'FM Version'];
   const isModActive = modCategories.includes(selectedCategory);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#130b28]/98 backdrop-blur-md border-b border-violet-500/20 shadow-lg shadow-black/30 transform-gpu">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-50 w-full bg-[#FAFBFC] border-b border-slate-200/90">
+      <div className="container mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4 lg:gap-8">
         
-        {/* Zone 1: FM26 Signature Brand Logo & Wordmark */}
-        <div 
-          className="flex items-center gap-2.5 cursor-pointer select-none group" 
+        {/* Zone 1: Athletic Gaming Brand Wordmark */}
+        <button
+          type="button"
           onClick={() => navigate('/')}
+          className="font-display font-extrabold text-2xl tracking-wide uppercase text-[#0F172A] hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0 text-left"
         >
-          <img 
-            src="/icon.png" 
-            alt="FM Resource Hub Logo" 
-            className="w-9 h-9 rounded-xl object-contain bg-[#191036] p-0.5 border border-violet-500/30 shadow-md shadow-violet-700/30 group-hover:scale-105 transition-transform"
-          />
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-display font-black text-base sm:text-lg tracking-tight text-white group-hover:text-cyan-300 transition-colors">
-                FM HUB
-              </span>
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-sm border border-cyan-400/30">
-                26
-              </span>
-            </div>
-            <span className="text-[10px] text-violet-300/70 font-semibold tracking-wide uppercase mt-0.5">
-              Football Manager VN
-            </span>
-          </div>
-        </div>
+          FM <span className="text-[#2563EB]">HUB</span>
+        </button>
 
-        {/* Zone 2: Navigation Links (FM26 Colors & NO Decorative Icons) */}
-        <nav className="hidden lg:flex items-center gap-1 bg-[#1a1036]/80 p-1 rounded-xl border border-violet-500/20">
-          {/* 1. Tất cả */}
+        {/* Zone 2: Clean Single-Line Navigation Links (Resource-First) */}
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium">
           <button
+            type="button"
             onClick={() => navigate('/')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
               selectedCategory === 'All'
-                ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/30'
-                : 'text-violet-200/80 hover:text-white hover:bg-white/5'
+                ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+                : 'border-transparent text-slate-600 hover:text-[#0F172A]'
             }`}
           >
-            Tất cả
+            Trang chủ
           </button>
 
-          {/* 2. BÀI VIẾT */}
-          <button
-            onClick={() => navigate(`/${toSlug('Bài viết')}`)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              selectedCategory === 'Bài viết'
-                ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/30'
-                : 'text-violet-200/80 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            Bài viết
-          </button>
-
-          {/* 3. GUIDE CỦA TÔI */}
-          <button
-            onClick={() => navigate(`/${toSlug('Guide')}`)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              selectedCategory === 'Guide'
-                ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/30'
-                : 'text-violet-200/80 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            Guide của tôi
-          </button>
-
-          {/* 4. DATABASE CẦU THỦ (NEW!) */}
-          <button
-            onClick={() => navigate(`/${toSlug('Database cầu thủ')}`)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
-              selectedCategory === 'Database cầu thủ'
-                ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-md shadow-cyan-600/30 border border-cyan-400/40'
-                : 'text-cyan-300 hover:text-white hover:bg-cyan-500/10'
-            }`}
-          >
-            <span>Database cầu thủ</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-          </button>
-
-          {/* 5. TACTICS */}
-          <button
-            onClick={() => navigate(`/${toSlug('Tactics')}`)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              selectedCategory === 'Tactics'
-                ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/30'
-                : 'text-violet-200/80 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            Tactics
-          </button>
-
-          {/* 6. VIỆT HÓA */}
-          <button
-            onClick={() => navigate(`/${toSlug('Việt hóa')}`)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              selectedCategory === 'Việt hóa'
-                ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/30'
-                : 'text-violet-200/80 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            Việt hóa
-          </button>
-
-          {/* 7. DROPDOWN ĐỒ HỌA & MODS */}
+          {/* Dropdown for Mod Resources */}
           <div className="relative" ref={dropdownRef}>
             <button
+              type="button"
               onClick={() => setIsModsMenuOpen(prev => !prev)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
+              className={`py-4 border-b-2 transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 ${
                 isModActive
-                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/30'
-                  : 'text-violet-200/80 hover:text-white hover:bg-white/5'
+                  ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+                  : 'border-transparent text-slate-600 hover:text-[#0F172A]'
               }`}
             >
-              <span>{isModActive ? selectedCategory : 'Đồ họa & Mods'}</span>
-              <ChevronDown size={13} className={`transform transition-transform opacity-70 ${isModsMenuOpen ? 'rotate-180' : ''}`} />
+              <span>{isModActive ? selectedCategory : 'Tài nguyên Mod'}</span>
+              <ChevronDown size={14} className={`transition-transform duration-150 ${isModsMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isModsMenuOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-[#181036] border border-violet-500/30 rounded-xl shadow-2xl py-1 z-50 backdrop-blur-xl animate-in fade-in duration-150">
-                <div className="px-3 py-1.5 text-[10px] font-bold text-violet-300/60 uppercase tracking-wider border-b border-violet-500/20">
-                  Tài nguyên tải về
-                </div>
+              <div className="absolute left-0 mt-0 w-48 bg-[#FAFBFC] border border-slate-200 rounded-md shadow-lg py-1.5 z-50">
                 {modCategories.map(cat => {
                   const isActive = selectedCategory === cat;
                   return (
                     <button
                       key={cat}
+                      type="button"
                       onClick={() => {
                         navigate(`/${toSlug(cat)}`);
                         setIsModsMenuOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors ${
+                      className={`w-full text-left px-4 py-2 text-xs transition-colors ${
                         isActive
-                          ? 'bg-violet-600 text-white font-bold'
-                          : 'text-slate-300 hover:text-white hover:bg-violet-900/40'
+                          ? 'bg-[#EFF6FF] text-[#2563EB] font-semibold'
+                          : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-100'
                       }`}
                     >
                       {cat}
@@ -189,24 +111,73 @@ export default function Header({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => navigate(`/${toSlug('Tactics')}`)}
+            className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              selectedCategory === 'Tactics'
+                ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+                : 'border-transparent text-slate-600 hover:text-[#0F172A]'
+            }`}
+          >
+            Chiến thuật
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate(`/${toSlug('Database cầu thủ')}`)}
+            className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              selectedCategory === 'Database cầu thủ'
+                ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+                : 'border-transparent text-slate-600 hover:text-[#0F172A]'
+            }`}
+          >
+            Database
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate(`/${toSlug('Guide')}`)}
+            className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              selectedCategory === 'Guide'
+                ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+                : 'border-transparent text-slate-600 hover:text-[#0F172A]'
+            }`}
+          >
+            Guide
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate(`/${toSlug('Bài viết')}`)}
+            className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              selectedCategory === 'Bài viết'
+                ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+                : 'border-transparent text-slate-600 hover:text-[#0F172A]'
+            }`}
+          >
+            Bài viết
+          </button>
         </nav>
 
-        {/* Zone 3: Search & Actions */}
-        <div className="flex items-center gap-2.5">
-          {/* Search Input */}
-          <div className="relative group">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-violet-300/50 group-focus-within:text-cyan-400 transition-colors pointer-events-none" />
+        {/* Zone 3: Search & Primary Action */}
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Desktop Search */}
+          <div className="relative hidden sm:block">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input
               type="text"
-              placeholder="Tìm kiếm..."
+              placeholder="Tìm mod, tactic, face..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="bg-[#180f33] border border-violet-500/25 rounded-lg py-1.5 pl-8 pr-12 text-xs text-white focus:ring-1 focus:ring-cyan-400 focus:border-cyan-400 outline-none w-32 sm:w-48 md:w-56 transition-all placeholder:text-violet-300/40"
+              className="bg-[#F1F4F8] border border-slate-200 rounded-md py-1.5 pl-8 pr-11 text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:bg-white w-44 md:w-52 transition-colors placeholder:text-slate-400"
             />
             {searchTerm ? (
               <button 
+                type="button"
                 onClick={() => setSearchTerm('')} 
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-violet-400 hover:text-white transition-colors"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                 title="Xóa tìm kiếm"
               >
                 <X size={13} />
@@ -215,7 +186,7 @@ export default function Header({
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
-                className="absolute right-2 top-1/2 -translate-y-1/2 hidden sm:flex items-center text-[10px] font-mono font-medium text-violet-300 bg-[#120a26] px-1.5 py-0.5 rounded border border-violet-500/30"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200 hover:text-[#2563EB] hover:border-[#2563EB]/40"
                 title="Tìm kiếm nhanh (Ctrl + K)"
               >
                 ⌘K
@@ -223,58 +194,91 @@ export default function Header({
             ) : null}
           </div>
 
+          {/* Mobile Search Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsMobileSearchOpen(prev => !prev)}
+            className="sm:hidden p-2 text-slate-600 hover:text-[#0F172A] rounded-md border border-slate-200 bg-[#F1F4F8]"
+            aria-label="Tìm kiếm"
+          >
+            <Search size={15} />
+          </button>
+
           {isAdmin ? (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2 shrink-0">
               <button 
+                type="button"
                 onClick={onAddItemClick} 
-                className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-md shadow-violet-600/30 border border-violet-400/30 flex items-center gap-1.5 transition-all hover:scale-105 whitespace-nowrap"
+                className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               >
                 <Plus size={14} /> <span>Đăng bài</span>
               </button>
               <button 
+                type="button"
                 onClick={onLogoutClick} 
-                className="text-rose-400 hover:text-white p-1.5 rounded-lg hover:bg-rose-500/20 transition-colors"
+                className="text-slate-500 hover:text-rose-600 p-1.5 rounded-md border border-slate-200 hover:border-rose-300 bg-[#F1F4F8] transition-colors"
                 title="Đăng xuất"
               >
-                <LogOut size={16} />
+                <LogOut size={15} />
               </button>
             </div>
           ) : (
             <button 
+              type="button"
               onClick={onLoginClick} 
-              className="text-violet-200 hover:text-white px-3 py-1.5 rounded-lg text-xs font-semibold border border-violet-500/30 hover:bg-violet-900/40 transition-colors flex items-center gap-1.5 whitespace-nowrap"
+              className="text-[#0F172A] hover:border-[#2563EB]/50 px-3.5 py-1.5 rounded-md text-xs font-semibold border border-slate-200 bg-[#F1F4F8] hover:bg-[#E8EEF5] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
               title="Đăng nhập quản trị"
             >
-              <User size={14} />
-              <span>Admin</span>
+              <User size={13} className="text-[#2563EB]" />
+              <span>Đăng nhập</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Mobile Nav: Clean text tabs in FM26 palette */}
-      <div className="lg:hidden border-t border-violet-500/20 bg-[#100824]/95 backdrop-blur-md">
-        <div className="flex overflow-x-auto px-3 py-2 gap-1.5 scrollbar-hide">
+      {/* Expandable Mobile Search Bar */}
+      {isMobileSearchOpen && (
+        <div className="sm:hidden px-4 py-2 border-t border-slate-200 bg-[#FAFBFC]">
+          <div className="relative">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              autoFocus
+              placeholder="Tìm mod, việt hóa, tactics, facepack..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-[#F1F4F8] border border-slate-200 rounded-md py-2 pl-9 pr-9 text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Compact Mobile Navigation Tabs */}
+      <div className="lg:hidden border-t border-slate-200 bg-[#FAFBFC]">
+        <div className="flex overflow-x-auto px-4 gap-4 scrollbar-hide">
           {CATEGORIES.map(cat => {
             const isActive = selectedCategory === cat;
-            const isGuide = cat === 'Guide';
-            const isDatabase = cat === 'Database cầu thủ';
-
             return (
               <button
                 key={cat}
+                type="button"
                 onClick={() => cat === 'All' ? navigate('/') : navigate(`/${toSlug(cat)}`)}
-                className={`whitespace-nowrap px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                className={`whitespace-nowrap py-2.5 text-xs font-medium border-b-2 transition-colors shrink-0 ${
                   isActive 
-                    ? isDatabase
-                      ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-md shadow-cyan-600/30'
-                      : 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' 
-                    : isDatabase
-                      ? 'bg-[#1b103b] text-cyan-300 border border-cyan-500/30'
-                      : 'bg-[#160d30] text-violet-200/80 hover:text-white hover:bg-violet-900/40 border border-violet-500/20'
+                    ? 'border-[#2563EB] text-[#0F172A] font-semibold' 
+                    : 'border-transparent text-slate-500 hover:text-[#0F172A]'
                 }`}
               >
-                {cat === 'All' ? 'Tất cả' : isGuide ? 'Guide của tôi' : cat}
+                {cat === 'All' ? 'Trang chủ' : cat === 'Database cầu thủ' ? 'Database' : cat}
               </button>
             );
           })}
@@ -282,8 +286,8 @@ export default function Header({
       </div>
 
       {isAdmin && (
-        <div className="bg-gradient-to-r from-violet-900 via-purple-900 to-indigo-900 text-cyan-300 text-[11px] font-semibold text-center py-1 border-t border-violet-500/30 shadow-inner">
-          <span>Quản trị viên đang đăng nhập: <strong>{userEmail}</strong></span>
+        <div className="bg-[#EFF6FF] text-[#1D4ED8] text-[11px] font-medium text-center py-1 border-t border-slate-200">
+          <span>Quản trị viên: <strong className="text-[#0F172A]">{userEmail}</strong></span>
         </div>
       )}
     </header>

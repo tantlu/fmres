@@ -8,7 +8,7 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     tags: ['FM27', 'Tin tức FM', 'Cập nhật Patch', 'Wonderkids'],
     version: 'FM27',
     author: 'Nguyễn Tấn',
-    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/fm_stadium_floodlights_1796295215240.jpg',
     summary: 'Tổng hợp các thông tin rò rỉ, lộ trình phát triển và kỳ vọng lớn nhất dành cho phiên bản FM27 thế hệ mới trên nền tảng Unity cải tiến.',
     readTime: '5 phút đọc',
     views: 940,
@@ -35,7 +35,7 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     tags: ['Tin tức FM', 'Phân tích chiến thuật', 'Cập nhật Patch'],
     version: 'FM26',
     author: 'Nguyễn Tấn',
-    image: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/fm_tactics_pitch_1796295215507.jpg',
     summary: 'Tìm hiểu sâu về những cải tiến vật lý bóng lăn, chuyển động cầu thủ và sự biến chuyển của các sơ đồ chiến thuật kinh điển khi Football Manager chuyển sang nền tảng đồ họa Unity.',
     readTime: '6 phút đọc',
     views: 1820,
@@ -71,7 +71,7 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     tags: ['Tin tức FM', 'Bản quyền', 'Cập nhật Patch'],
     version: 'FM26',
     author: 'Nguyễn Tấn',
-    image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/fm_premier_matchday_1796295215493.jpg',
     summary: 'Thỏa thuận hợp tác lịch sử giữa Premier League và Sports Interactive mang đến bản quyền hình ảnh chính thức, logo CLB, áo đấu thực tế và cúp vô địch Ngoại Hạng Anh trọn vẹn trong game.',
     readTime: '4 phút đọc',
     views: 2450,
@@ -102,7 +102,7 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     tags: ['Wonderkids', 'Đánh giá & Review', 'Chuyển nhượng'],
     version: 'All',
     author: 'Nguyễn Tấn',
-    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/fm_training_wonderkids_1796295216696.jpg',
     summary: 'Danh sách tuyển chọn 10 thần đồng trẻ có chỉ số PA (Potential Ability) cực cao, mức giá phải chăng phù hợp cho mọi đội bóng từ tầm trung đến ông lớn.',
     readTime: '5 phút đọc',
     views: 3100,
@@ -128,13 +128,55 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     instructions: 'Dữ liệu được trích xuất từ Scout Database và trải nghiệm thực tế qua 5 mùa giải mô phỏng.'
   },
   {
+    id: 'guide-fm27-modding-guide',
+    title: 'Cẩm nang cài Mod FM27 toàn tập: Face, Logo, Kits 2D/3D, Skin, Real Name Fix & Editor Data (Win/Mac)',
+    category: 'Guide',
+    tags: ['FM27', 'Guide', 'Mods', 'Face', 'Logo', 'Kits', 'Skin'],
+    version: 'FM27',
+    author: 'FMVN Technical Team',
+    image: '/images/fm_stadium_floodlights_1796295215240.jpg',
+    summary: 'Hướng dẫn chuẩn FM27 (nền tảng Unity): phân biệt User Data Folder và Game Installation Folder, đường dẫn Windows/OneDrive/macOS, xử lý lỗi skin.json, Real Name Fix cho Steam/Epic/Xbox và công cụ hỗ trợ.',
+    readTime: '7 phút đọc',
+    views: 1580,
+    likes: 148,
+    date: '2026-12-03',
+    isHot: true,
+    description: `
+      <h2>1. Nguyên tắc vàng của FM27 (Nền tảng Unity)</h2>
+      <p><strong>Football Manager 27 (FM27)</strong> sử dụng nền tảng Unity từ thế hệ FM26 trở đi và thư mục dữ liệu mang tên <code>Football Manager 27</code>. Không áp dụng máy móc các mẹo cũ của FM24 và tuyệt đối phân biệt rõ hai vị trí:</p>
+      <ul>
+        <li><strong>User Data Folder (Dữ liệu người dùng):</strong> chứa Facepack, Logo, Kit 2D, Stadium pictures, Skin thường, Editor Data (<code>.fmf</code>) và Tactics (<code>.fmf</code>).</li>
+        <li><strong>Game Installation Folder (Thư mục cài đặt game):</strong> chứa <strong>Real Name Fix</strong> (<code>shared/data/database/db/</code>), Skin kèm Plugin/BepInEx và một số mod Unity Asset 3D (<code>fm_Data</code>, <code>StreamingAssets</code>).</li>
+      </ul>
+
+      <h2>2. Đường dẫn mặc định trên Windows &amp; macOS</h2>
+      <ul>
+        <li><strong>Windows:</strong> <code>%USERPROFILE%\\Documents\\Sports Interactive\\Football Manager 27\\</code> (nếu đồng bộ OneDrive, kiểm tra <code>C:\\Users\\&lt;user&gt;\\OneDrive\\Documents\\Sports Interactive\\Football Manager 27\\</code>).</li>
+        <li><strong>macOS:</strong> Mở Finder → nhấn <code>Command + Shift + G</code> → dán <code>~/Library/Application Support/Sports Interactive/Football Manager 27/</code>.</li>
+      </ul>
+
+      <h2>3. Tóm tắt cài đặt theo từng loại tài nguyên</h2>
+      <ul>
+        <li><strong>Facepack &amp; Logo Pack:</strong> Thoát hẳn FM27 → Giải nén bằng 7-Zip/WinRAR/Keka → Chép nguyên thư mục vào <code>graphics/</code> → Giữ nguyên <code>config.xml</code> → Mở game kiểm tra.</li>
+        <li><strong>Kits 2D vs 3D:</strong> Kit 2D vào <code>graphics/</code>; Kit 3D phải đọc README xem là graphics hay Unity bundle (không dùng chéo bundle Windows &amp; macOS).</li>
+        <li><strong>Skin FM27:</strong> Chép vào <code>skins/</code> và kiểm tra <code>skin.json</code> nằm trực tiếp trong <code>skins/&lt;Tên Skin&gt;/skin.json</code> (tránh lồng 2 cấp thư mục). Nếu skin kèm BepInEx/<code>.dll</code> thì cài vào thư mục game như Game-Folder Mod.</li>
+        <li><strong>Real Name Fix:</strong> Chỉ cài <strong>một</strong> gói tương thích FM27 mới nhất, sao lưu thư mục <code>shared/data/database/db/</code> trong Steam/Epic/Xbox trước khi chép, không làm theo hướng dẫn xóa file cũ từ FM24.</li>
+        <li><strong>Editor Data &amp; Tactics:</strong> File <code>.fmf</code> dữ liệu/chuyển nhượng đặt vào <code>editor data/</code> (phải bật khi tạo New Career); chiến thuật <code>.fmf</code> đặt vào <code>tactics/</code>.</li>
+      </ul>
+
+      <h2>4. Lưu ý công cụ hỗ trợ &amp; Sao lưu an toàn</h2>
+      <p>Bạn có thể sử dụng <strong>FM Graphics Manager</strong> (hỗ trợ FM26 &amp; FM27 trên Windows/macOS) để quản lý Face/Logo/Kit/Skin gọn gàng. Trước khi cài mod can thiệp thư mục game, luôn sao lưu file gốc hoặc dùng <em>Verify / Repair</em> trên launcher khi cần khôi phục.</p>
+    `,
+    instructions: 'Sử dụng bộ chọn loại tài nguyên ngay bên dưới ("Trợ lý đường dẫn cài đặt") để lấy chính xác đường dẫn Windows / macOS, từng bước kiểm tra và cách khắc phục lỗi cho từng loại Mod FM27.'
+  },
+  {
     id: 'guide-gegenpress-masterclass',
     title: 'Cẩm nang hướng dẫn xây dựng chiến thuật Gegenpress & Tiqui-Taca bất bại từ A-Z',
     category: 'Guide',
     tags: ['Chiến thuật', 'Kinh nghiệm chơi', 'Tactics'],
     version: 'All',
     author: 'Nguyễn Tấn',
-    image: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/fm_tactics_pitch_1796295215507.jpg',
     summary: 'Hướng dẫn chi tiết từng bước thiết lập cự ly đội hình, hướng dẫn cá nhân (Player Instructions) và điều chỉnh linh hoạt trong trận đấu để áp đảo mọi đối thủ.',
     readTime: '8 phút đọc',
     views: 4200,
@@ -172,7 +214,7 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     tags: ['Face', 'Đồ họa', 'FM26'],
     version: 'FM26',
     author: 'DF11 Community',
-    image: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/fm_graphics_kits_1796295216649.jpg',
     summary: 'Bộ khuôn mặt cầu thủ kích thước lớn 260x310px sắc nét với hơn 200.000 cầu thủ và ban huấn luyện trên toàn cầu.',
     views: 5600,
     likes: 412,
@@ -196,7 +238,7 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     tags: ['Logo', 'Đồ họa', 'All'],
     version: 'All',
     author: 'TCMLogos Team',
-    image: 'https://images.unsplash.com/photo-1489944445391-11621463fc02?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/fm_graphics_kits_1796295216649.jpg',
     summary: 'Trọn bộ logo câu lạc bộ, cờ quốc gia, logo giải đấu được làm sắc nét, chuẩn nhận diện thương hiệu quốc tế.',
     views: 4890,
     likes: 367,
@@ -220,7 +262,7 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     tags: ['Việt hóa', 'FM26', 'FM24'],
     version: 'FM26',
     author: 'Cộng Đồng FMVN',
-    image: 'https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/fm_manager_dugout_1796295216735.jpg',
     summary: 'Bản dịch tiếng Việt tâm huyết 100% các mục giao diện, hộp thư họp báo, chiến thuật và bản tin của Football Manager.',
     views: 7100,
     likes: 620,
@@ -236,5 +278,109 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
       </ul>
     `,
     instructions: 'Chép file ngôn ngữ vietnamese.ltc vào thư mục "languages" trong thư mục game. Sau đó vào Tùy chọn (Preferences) → Language → Chọn Tiếng Việt.'
+  },
+  {
+    id: 'res-fm24-viet-hoa-full',
+    title: 'Bản cài đặt Việt Hóa FM24 Full 100% Thuật ngữ chuẩn FMVN',
+    category: 'Việt hóa',
+    tags: ['Việt hóa', 'FM24', 'Bản dịch'],
+    version: 'FM24',
+    author: 'FMVN Translation Team',
+    image: '/images/fm_manager_dugout_1796295216735.jpg',
+    summary: 'Bản dịch tiếng Việt hoàn chỉnh cho Football Manager 2024, tương thích tuyệt đối mọi bản cập nhật Patch 24.4.',
+    views: 8900,
+    likes: 745,
+    date: '2026-08-10',
+    downloadLink: 'https://drive.google.com/file/d/fm24-viet-hoa-full-demo/view',
+    isHot: true,
+    description: `
+      <h2>Bản dịch Việt Hóa FM24 Chuẩn Mực Nhất</h2>
+      <p>Hỗ trợ đầy đủ văn bản trong Football Manager 2024 từ chiến thuật, huấn luyện, đàm phán hợp đồng cho tới mạng lưới tuyển trạch cầu thủ toàn cầu.</p>
+      <ul>
+        <li>Tương thích cả bản quyền Steam, Epic Games và Xbox Game Pass.</li>
+        <li>Tối ưu hiển thị font chữ không bị lỗi dấu hoặc chồng dòng.</li>
+      </ul>
+    `,
+    instructions: 'Dán file vietnamese.ltc vào đường dẫn Steam: steamapps/common/Football Manager 2024/data/game/languages/'
+  },
+  {
+    id: 'res-fm24-gegenpress-tactic',
+    title: 'Chiến thuật 4-2-3-1 Gegenpress FM24 - Sơ đồ kiểm soát thế trận và ghi bàn hủy diệt',
+    category: 'Tactics',
+    tags: ['Tactics', 'FM24', 'Gegenpress'],
+    version: 'FM24',
+    author: 'Tactics Lab VN',
+    image: '/images/fm_tactics_pitch_1796295215507.jpg',
+    summary: 'Chiến thuật 4-2-3-1 hiệu quả bậc nhất trên Match Engine FM24 với khả năng pressing tầm cao và chuyển trạng thái chớp nhoáng.',
+    views: 6540,
+    likes: 512,
+    date: '2026-07-15',
+    downloadLink: 'https://drive.google.com/file/d/fm24-gegenpress-tactic-demo/view',
+    isHot: false,
+    description: `
+      <p>Sơ đồ 4-2-3-1 được tinh chỉnh để tận dụng tối đa cặp cánh Inverted Winger kết hợp cùng tiền đạo cắm Complete Forward.</p>
+      <ul>
+        <li>Tỷ lệ kiểm soát bóng trung bình 62% mỗi trận.</li>
+        <li>Số bàn thắng kỳ vọng xG luôn nằm trong top đầu giải đấu.</li>
+      </ul>
+    `,
+    instructions: 'Dán file .fmf vào Documents/Sports Interactive/Football Manager 2024/tactics/'
+  },
+  {
+    id: 'res-fm24-transfer-update-data',
+    title: 'SortitoutSI Data Update FM24 - Cập nhật chuyển nhượng toàn cầu mới nhất',
+    category: 'Database',
+    tags: ['Database', 'FM24', 'Chuyển nhượng'],
+    version: 'FM24',
+    author: 'SortitoutSI Community',
+    image: '/images/fm_training_wonderkids_1796295216696.jpg',
+    summary: 'Cập nhật danh sách chuyển nhượng, thăng hạng xuống hạng và gia hạn hợp đồng mới nhất cho FM24.',
+    views: 5200,
+    likes: 430,
+    date: '2026-06-20',
+    downloadLink: 'https://sortitoutsi.net/football-manager-data-update',
+    isHot: false,
+    description: `
+      <p>Cập nhật toàn diện các thương vụ chuyển nhượng bom tấn, thay đổi HLV trưởng và điều chỉnh ngân sách CLB.</p>
+    `,
+    instructions: 'Dán file .fmf vào Documents/Sports Interactive/Football Manager 2024/editor data/'
+  },
+  {
+    id: 'res-fm23-viet-hoa-pack',
+    title: 'Gói Việt Hóa FM23 hoàn chỉnh & Hướng dẫn cài đặt chi tiết trên Steam & Epic',
+    category: 'Việt hóa',
+    tags: ['Việt hóa', 'FM23'],
+    version: 'FM23',
+    author: 'FMVN Retro Group',
+    image: '/images/fm_premier_matchday_1796295215493.jpg',
+    summary: 'Bản dịch tiếng Việt ổn định, đầy đủ danh mục và không lỗi font cho những HLV vẫn gắn bó với Football Manager 2023.',
+    views: 4120,
+    likes: 310,
+    date: '2026-05-12',
+    downloadLink: 'https://drive.google.com/file/d/fm23-viet-hoa-demo/view',
+    isHot: false,
+    description: `
+      <p>Dành riêng cho cộng đồng người chơi FM23 với thuật ngữ bóng đá dễ hiểu, hỗ trợ các máy cấu hình tầm trung mượt mà.</p>
+    `,
+    instructions: 'Dán file ngôn ngữ vào thư mục data/game/languages của game FM23.'
+  },
+  {
+    id: 'res-retro-fm-classics-pack',
+    title: 'Tổng hợp Mod Đồ họa, Facepack & Database cổ điển dành cho FM22, FM21, FM20',
+    category: 'Mods',
+    tags: ['Mods', 'FM Cũ hơn', 'FM22', 'FM21', 'FM20'],
+    version: 'FM Cũ hơn',
+    author: 'FMVN Archive',
+    image: '/images/fm_stadium_floodlights_1796295215240.jpg',
+    summary: 'Bộ tài nguyên tổng hợp mod giao diện, logo retro và database hoài niệm dành cho các phiên bản FM thế hệ trước.',
+    views: 3450,
+    likes: 288,
+    date: '2026-04-05',
+    downloadLink: 'https://mega.nz/folder/retro-fm-classics-demo',
+    isHot: false,
+    description: `
+      <p>Lưu trữ các bản mod huyền thoại, skin tối giản và bộ ảnh chân dung cầu thủ tối ưu cho các phiên bản FM22, FM21 và FM20.</p>
+    `,
+    instructions: 'Xem hướng dẫn chi tiết đính kèm trong từng thư mục nén tương ứng với từng phiên bản FM.'
   }
 ];

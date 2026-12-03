@@ -1,277 +1,412 @@
-import { ArrowRight, Clock, Sparkles, Star } from 'lucide-react';
+import { useState } from 'react';
+import { Download, ArrowRight, BookOpen, FolderCheck, ChevronDown, Database, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { type ResourceItem, type Category, toSlug } from '../types';
 import { DEFAULT_RESOURCES } from '../defaultData';
+import { getProviderName, sanitizeGameVersion } from '../utils';
+import InstallPathHelper from './InstallPathHelper';
 
 interface HeroProps {
   items?: ResourceItem[];
   onViewDetail?: (item: ResourceItem) => void;
+  onDownload?: (item: ResourceItem) => void;
   selectedCategory?: Category;
 }
 
-export default function Hero({ items = [], onViewDetail, selectedCategory = 'All' }: HeroProps) {
+export default function Hero({ items = [], onViewDetail, onDownload, selectedCategory = 'All' }: HeroProps) {
   const navigate = useNavigate();
+  const [showQuickGuide, setShowQuickGuide] = useState(false);
+  const [quickGuideCat, setQuickGuideCat] = useState<string>('Face');
 
-  // Pick top articles from items or fallback
   const pool = items.length > 0 ? items : DEFAULT_RESOURCES;
-  const articles = pool.filter(i => i.category === 'Bài viết');
-  const guides = pool.filter(i => i.category === 'Guide');
 
-  // Lead featured story (Hot article or first article)
-  const leadArticle = articles.find(i => i.isHot) || articles[0] || pool[0];
-  
-  // Secondary stories
-  const secondaryStories = pool
-    .filter(i => i.id !== leadArticle?.id && (i.category === 'Bài viết' || i.category === 'Guide' || i.category === 'Tactics'))
+  // Prioritize downloadable game resources (Việt hóa, Face, Logo, Kits, Tactics, Database, Mods)
+  const downloadablePool = pool.filter(
+    i => Boolean(i.downloadLink && i.downloadLink.trim() !== '' && i.downloadLink !== '#')
+  );
+
+  // Flagship resource: hot Việt hóa / Face / Tactics or first downloadable item
+  const flagshipResource =
+    downloadablePool.find(i => i.isHot && i.category === 'Việt hóa') ||
+    downloadablePool.find(i => i.isHot) ||
+    downloadablePool[0] ||
+    pool[0];
+
+  // Starter Pack (3 essential mods excluding flagship)
+  const starterPack = downloadablePool
+    .filter(i => i.id !== flagshipResource?.id)
     .slice(0, 3);
 
-  const handleReadItem = (item: ResourceItem) => {
-    if (onViewDetail) {
-      onViewDetail(item);
-    } else {
-      navigate(`/item/${item.id}`);
-    }
+  const countByCat = (cat: Category) =>
+    pool.filter(i => i.category === cat || (i.tags && i.tags.includes(cat))).length;
+
+  const quickShortcuts: { cat: Category; label: string; sub: string }[] = [
+    { cat: 'Việt hóa', label: 'Việt Hóa', sub: 'Ngôn ngữ game' },
+    { cat: 'Tactics', label: 'Chiến Thuật', sub: 'Sơ đồ .fmf' },
+    { cat: 'Face', label: 'Facepack', sub: 'Ảnh cầu thủ' },
+    { cat: 'Logo', label: 'Logo & Kits', sub: 'Huy hiệu CLB' },
+    { cat: 'Database', label: 'Data Update', sub: 'Chuyển nhượng' },
+    { cat: 'Database cầu thủ', label: 'Wonderkids', sub: 'Tra cứu CA/PA' },
+  ];
+
+  const handleOpenItem = (item: ResourceItem) => {
+    if (onViewDetail) onViewDetail(item);
+    else navigate(`/item/${item.id}`);
   };
 
-  // If viewing a specific category other than 'All', show a focused editorial header
+  const handleDownloadItem = (item: ResourceItem) => {
+    if (onDownload) onDownload(item);
+    else handleOpenItem(item);
+  };
+
+  // Focused Sub-Page Gaming Banner
   if (selectedCategory !== 'All') {
     const isArticles = selectedCategory === 'Bài viết';
     const isGuide = selectedCategory === 'Guide';
     const isPlayerDb = selectedCategory === 'Database cầu thủ';
+    const isFmVersion = selectedCategory === 'FM Version';
 
     return (
-      <section className="relative border-b border-violet-500/20 bg-gradient-to-b from-[#180f33] via-[#140c2b] to-[#0f0722] py-8 md:py-12 overflow-hidden">
-        <div className="absolute top-0 right-1/4 w-96 h-96 pointer-events-none opacity-40 bg-[radial-gradient(circle,rgba(139,92,246,0.2)_0%,transparent_70%)]"></div>
-        <div className="container mx-auto px-4 relative z-10">
+      <section className="relative border-b border-slate-200/90 bg-[#F1F4F8] tactical-grid-bg py-7 md:py-9 overflow-hidden">
+        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">
-              <Sparkles size={13} />
-              <span>Chuyên mục Football Manager</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-violet-300">FM26 Match Hub</span>
+            <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#2563EB] mb-1.5">
+              <span>Kho tài nguyên Football Manager</span>
+              <span aria-hidden="true" className="text-slate-300">/</span>
+              <span className="text-slate-500">{selectedCategory}</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black text-white font-display tracking-tight mb-2.5">
-              {isArticles 
-                ? 'Bài viết & Tin tức Football Manager' 
-                : isGuide 
-                  ? 'Cẩm nang & Guide của tôi' 
-                  : isPlayerDb
-                    ? 'Database Cầu thủ & Wonderkids FM26'
-                    : `Kho tài nguyên: ${selectedCategory}`}
-            </h1>
-            <p className="text-violet-200/80 text-xs sm:text-sm leading-relaxed max-w-2xl">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold uppercase tracking-tight text-[#0F172A] leading-[1.05] mb-2">
               {isArticles
-                ? 'Tổng hợp các bài viết phân tích chuyên sâu về Match Engine, tin tức chuyển nhượng, đánh giá Wonderkids và cập nhật hệ thống game.'
+                ? 'Tin tức & Phân tích Match Engine'
                 : isGuide
-                  ? 'Cẩm nang hướng dẫn chiến thuật, giáo trình đào tạo cầu thủ trẻ, thiết lập ban huấn luyện và kinh nghiệm cầm quân thực chiến.'
+                  ? 'Cẩm nang & Hướng dẫn Cài đặt'
                   : isPlayerDb
-                    ? 'Dữ liệu chỉ số trinh sát, tiềm năng PA, mức phí giải phóng hợp đồng và các Wonderkids đáng mua nhất trong FM26.'
-                    : `Tất cả tài nguyên và nội dung ${selectedCategory} được chọn lọc kỹ lưỡng dành cho cộng đồng người chơi.`}
+                    ? 'Database Cầu thủ & Wonderkids'
+                    : isFmVersion
+                      ? 'Kho Mod theo phiên bản FM'
+                      : `Tài nguyên ${selectedCategory} Football Manager`}
+            </h1>
+            <p className="text-slate-600 text-sm leading-relaxed max-w-2xl">
+              {isArticles
+                ? 'Cập nhật tin tức chuyển nhượng, thay đổi gameplay và danh sách Wonderkids nổi bật qua các phiên bản.'
+                : isGuide
+                  ? 'Hướng dẫn chi tiết cách tải mod, thiết lập chiến thuật, đào tạo cầu thủ trẻ và tối ưu game dễ hiểu.'
+                  : isPlayerDb
+                    ? 'Tra cứu nhanh chỉ số CA/PA, độ tuổi, câu lạc bộ và giá chuyển nhượng các sao mai tiềm năng.'
+                    : isFmVersion
+                      ? 'Tổng hợp file Việt Hóa, Facepack, Logo, Kits và Tactics tương thích từng phiên bản FM27, FM26, FM24, FM23.'
+                      : `Tổng hợp các gói ${selectedCategory} chọn lọc, kiểm duyệt link sạch kèm đường dẫn cài đặt chuẩn cho Windows & macOS.`}
             </p>
           </div>
+
+          {!isArticles && !isPlayerDb && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuickGuideCat(selectedCategory);
+                setShowQuickGuide(prev => !prev);
+              }}
+              className="shrink-0 bg-[#FAFBFC] hover:bg-white border border-[#2563EB]/35 text-[#0F172A] px-4 py-2.5 rounded-md text-xs font-semibold flex items-center gap-2 transition-colors self-start md:self-auto shadow-sm"
+            >
+              <FolderCheck size={15} className="text-[#2563EB]" />
+              <span>Hướng dẫn đường dẫn cài đặt</span>
+              <ChevronDown size={14} className={`transition-transform ${showQuickGuide ? 'rotate-180' : ''}`} />
+            </button>
+          )}
         </div>
+
+        {showQuickGuide && !isArticles && !isPlayerDb && (
+          <div className="container mx-auto px-4 sm:px-6 mt-5 relative z-10">
+            <InstallPathHelper
+              category={selectedCategory}
+              version="FM27"
+              allowCategorySwitch={isGuide || isFmVersion}
+            />
+          </div>
+        )}
       </section>
     );
   }
 
-  // Home View: FM26 Lead Editorial Magazine Showcase
-  return (
-    <section className="relative border-b border-violet-500/20 bg-gradient-to-b from-[#170e30] via-[#130b28] to-[#0d071e] py-8 md:py-12 overflow-hidden">
-      {/* Stadium Ambient Floodlights - Fast GPU Radial Gradients */}
-      <div className="absolute -top-20 left-1/3 w-[500px] h-[500px] pointer-events-none opacity-40 bg-[radial-gradient(circle,rgba(139,92,246,0.22)_0%,transparent_70%)]"></div>
-      <div className="absolute top-1/4 -right-20 w-[450px] h-[450px] pointer-events-none opacity-30 bg-[radial-gradient(circle,rgba(6,182,212,0.18)_0%,transparent_70%)]"></div>
-      <div className="absolute -bottom-20 left-10 w-[350px] h-[350px] pointer-events-none opacity-25 bg-[radial-gradient(circle,rgba(16,185,129,0.16)_0%,transparent_70%)]"></div>
+  const flagshipVersion = sanitizeGameVersion(flagshipResource?.version);
+  const flagshipProvider = getProviderName(flagshipResource?.downloadLink);
 
-      <div className="container mx-auto px-4 relative z-10">
-        
-        {/* FM26 Sub-bar ticker */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-6 border-b border-violet-500/20 gap-3">
-          <div className="flex items-center gap-2 text-xs text-violet-300/80">
-            <span className="font-bold text-cyan-300 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-              FM26 LIVE HUB
-            </span>
-            <span aria-hidden="true" className="text-violet-500">·</span>
-            <span>Tin tức, Match Engine, Wonderkids & Tactics</span>
+  // Home View: Football Manager Soft Light Armory & Resource Spotlight
+  return (
+    <section className="relative border-b border-slate-200/90 bg-[#F1F4F8] tactical-grid-bg pt-5 pb-6 md:pt-7 md:pb-8 overflow-hidden">
+      {/* Subtle Tactical Half-Pitch SVG Watermark Graphic (Zero blur, pure SVG stroke) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 420 260"
+        className="pointer-events-none hidden lg:block absolute right-0 top-0 h-full w-[420px] opacity-[0.06] text-[#2563EB]"
+        fill="none"
+      >
+        <rect x="20" y="10" width="390" height="240" stroke="currentColor" strokeWidth="1.5" />
+        <line x1="20" y1="130" x2="410" y2="130" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="215" cy="130" r="46" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="135" y="10" width="160" height="58" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="135" y="192" width="160" height="58" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+        {/* Top Armory Intro Strip */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200">
+          <div className="flex items-center gap-2 text-xs text-slate-600">
+            <ShieldCheck size={14} className="text-[#2563EB] shrink-0" />
+            <span className="font-semibold text-[#0F172A]">Kho Tài Nguyên Football Manager</span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>Việt Hóa, Graphics, Tactics &amp; Database kiểm duyệt an toàn</span>
           </div>
-          
-          <div className="flex items-center gap-3 text-xs font-semibold text-violet-200/80 flex-wrap">
-            <button 
-              onClick={() => navigate(`/${toSlug('Bài viết')}`)}
-              className="hover:text-cyan-300 transition-colors"
-            >
-              Bài viết ({articles.length})
-            </button>
-            <span aria-hidden="true" className="text-violet-500/40">·</span>
-            <button 
-              onClick={() => navigate(`/${toSlug('Guide')}`)}
-              className="hover:text-cyan-300 transition-colors"
-            >
-              Guide cẩm nang ({guides.length})
-            </button>
-            <span aria-hidden="true" className="text-violet-500/40">·</span>
-            <button 
-              onClick={() => navigate(`/${toSlug('Database cầu thủ')}`)}
-              className="text-cyan-400 hover:text-white transition-colors flex items-center gap-1 font-bold"
-            >
-              <Star size={11} fill="currentColor" /> Database cầu thủ
-            </button>
+          <div className="flex items-center gap-4 text-xs font-mono tabular-nums text-slate-600">
+            <span>
+              <strong className="text-[#2563EB]">{downloadablePool.length}</strong> Gói tải về
+            </span>
+            <span aria-hidden="true" className="text-slate-300">/</span>
+            <span>
+              <strong className="text-[#B45309]">{pool.length}</strong> Tổng tài nguyên &amp; Guide
+            </span>
           </div>
         </div>
 
-        {/* 3-Tier Front Page Magazine Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
-          {/* Main Lead Story (Left 7 Cols) */}
-          {leadArticle && (
-            <article 
-              onClick={() => handleReadItem(leadArticle)}
-              className="lg:col-span-7 group cursor-pointer flex flex-col bg-[#191035]/90 hover:bg-[#201542] rounded-2xl border border-violet-500/25 hover:border-cyan-400/50 transition-all duration-300 overflow-hidden shadow-xl hover:shadow-[0_10px_35px_rgba(139,92,246,0.3)]"
-            >
-              {/* Featured Image */}
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#120a26]">
-                <img
-                  src={leadArticle.image}
-                  alt={leadArticle.title}
-                  decoding="async"
-                  fetchPriority="high"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    const parent = e.currentTarget.parentElement;
-                    if (parent) {
-                      parent.classList.add('bg-gradient-to-br', 'from-violet-950', 'to-slate-950');
-                    }
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#191035] via-transparent to-transparent opacity-90 pointer-events-none"></div>
-                
-                {/* Clean unboxed tag */}
-                <div className="absolute top-4 left-4 text-[11px] font-black tracking-wider text-cyan-300 uppercase bg-[#100724]/90 backdrop-blur-md px-3 py-1 rounded-lg border border-cyan-500/30 shadow-md flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                  Bài viết tiêu điểm FM26
-                </div>
-              </div>
+        {/* 2-Column Showcase Split (7 Cols Flagship Mod + 5 Cols Starter Pack & Armory Shortcuts) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-              {/* Lead Content */}
-              <div className="p-6 flex flex-col flex-grow justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2 text-xs text-violet-300/80 mb-2">
-                    <span className="font-semibold text-cyan-400">{leadArticle.category}</span>
-                    <span aria-hidden="true" className="text-violet-500/40">·</span>
-                    <span>{leadArticle.version || 'FM26'}</span>
-                    {leadArticle.readTime && (
-                      <>
-                        <span aria-hidden="true" className="text-violet-500/40">·</span>
-                        <span className="flex items-center gap-1">
-                          <Clock size={12} /> {leadArticle.readTime}
-                        </span>
-                      </>
-                    )}
-                  </div>
+          {/* Left: Flagship Resource Spotlight */}
+          {flagshipResource && (
+            <div className="lg:col-span-7 relative rounded-lg overflow-hidden border border-slate-300/80 bg-slate-900 flex flex-col justify-end min-h-[340px] sm:min-h-[390px] group shadow-sm">
+              <img
+                src={flagshipResource.image}
+                alt={flagshipResource.title}
+                referrerPolicy="no-referrer"
+                decoding="async"
+                fetchPriority="high"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+              {/* Measured Contrast Scrim for Photographic Readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/70 to-slate-900/20" />
 
-                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-black font-display text-white group-hover:text-cyan-300 transition-colors leading-tight mb-3">
-                    {leadArticle.title}
-                  </h2>
-
-                  {leadArticle.summary && (
-                    <p className="text-violet-200/80 text-xs sm:text-sm leading-relaxed line-clamp-3">
-                      {leadArticle.summary}
-                    </p>
+              <div className="relative z-10 p-5 sm:p-7 space-y-3.5">
+                {/* Unboxed Metadata Line */}
+                <div className="flex items-center gap-2 text-xs text-slate-300 flex-wrap">
+                  <span className="font-mono font-bold uppercase tracking-wider text-sky-300">
+                    Tài nguyên nổi bật
+                  </span>
+                  <span aria-hidden="true" className="text-white/30">·</span>
+                  <span className="text-white font-medium">{flagshipResource.category}</span>
+                  {flagshipVersion && (
+                    <>
+                      <span aria-hidden="true" className="text-white/30">·</span>
+                      <span className="font-mono text-amber-300 font-semibold">{flagshipVersion}</span>
+                    </>
+                  )}
+                  {flagshipProvider && (
+                    <>
+                      <span aria-hidden="true" className="text-white/30">·</span>
+                      <span>{flagshipProvider}</span>
+                    </>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-violet-500/20 text-xs text-violet-300/70">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-violet-900/60 border border-violet-500/30 flex items-center justify-center text-cyan-300 font-bold text-[10px]">
-                      {leadArticle.author ? leadArticle.author.charAt(0) : 'F'}
-                    </div>
-                    <span className="font-semibold text-white">{leadArticle.author}</span>
-                    <span aria-hidden="true" className="text-violet-500/40">·</span>
-                    <span>{leadArticle.date}</span>
-                  </div>
+                <h1
+                  onClick={() => handleOpenItem(flagshipResource)}
+                  className="text-3xl sm:text-4xl lg:text-[2.65rem] font-display font-extrabold uppercase tracking-tight text-white leading-[1.06] cursor-pointer hover:text-sky-300 transition-colors max-w-2xl"
+                >
+                  {flagshipResource.title}
+                </h1>
 
-                  <span className="inline-flex items-center gap-1 font-bold text-cyan-300 group-hover:translate-x-1 transition-transform">
-                    Đọc toàn văn <ArrowRight size={14} />
-                  </span>
+                {flagshipResource.summary && (
+                  <p className="text-xs sm:text-sm text-slate-200 line-clamp-2 max-w-xl leading-relaxed">
+                    {flagshipResource.summary}
+                  </p>
+                )}
+
+                {/* Primary & Secondary Action Row */}
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadItem(flagshipResource)}
+                    className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-md flex items-center gap-2 transition-colors whitespace-nowrap shadow-sm"
+                  >
+                    <Download size={15} />
+                    <span>Tải về ngay {flagshipProvider ? `(${flagshipProvider})` : ''}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenItem(flagshipResource)}
+                    className="bg-white/95 hover:bg-white text-[#0F172A] border border-slate-200 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-md flex items-center gap-2 transition-colors whitespace-nowrap"
+                  >
+                    <BookOpen size={15} className="text-[#2563EB]" />
+                    <span>Hướng dẫn cài đặt</span>
+                  </button>
                 </div>
               </div>
-            </article>
+            </div>
           )}
 
-          {/* Secondary Highlight Stories (Right 5 Cols) */}
-          <div className="lg:col-span-5 flex flex-col gap-3.5">
-            <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-violet-300/80 pb-1">
-              <span>Bài viết & Cẩm nang nổi bật</span>
-              <span className="text-[10px] text-cyan-400">FM26 META</span>
-            </div>
-
-            {secondaryStories.map((item) => (
-              <article
-                key={item.id}
-                onClick={() => handleReadItem(item)}
-                className="group cursor-pointer p-3.5 sm:p-4 bg-[#191035]/85 rounded-xl border border-violet-500/20 hover:border-cyan-400/50 hover:bg-[#201542] transition-all duration-200 flex gap-3.5 items-start shadow-md hover:shadow-violet-600/20"
-              >
-                {/* Thumbnail */}
-                <div className="w-24 h-20 sm:w-28 sm:h-24 rounded-lg overflow-hidden shrink-0 bg-[#120a26] border border-violet-500/20 relative">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                </div>
-
-                {/* Content */}
-                <div className="flex flex-col justify-between flex-grow min-w-0">
-                  <div className="flex items-center gap-1.5 text-[11px] text-violet-300/70 mb-1">
-                    <span className="text-cyan-400 font-semibold">{item.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{item.readTime || '4 phút đọc'}</span>
-                  </div>
-
-                  <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-cyan-300 transition-colors line-clamp-2 leading-snug">
-                    {item.title}
-                  </h3>
-
-                  <div className="flex items-center gap-2 text-[11px] text-violet-300/60 mt-2">
-                    <span>{item.author}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{item.date}</span>
-                  </div>
-                </div>
-              </article>
-            ))}
-
-            {/* Banner jump to Database Cầu thủ */}
-            <div
-              onClick={() => navigate(`/${toSlug('Database cầu thủ')}`)}
-              className="cursor-pointer p-3.5 rounded-xl bg-gradient-to-r from-cyan-950/80 via-[#1a123d] to-[#1d1045] border border-cyan-500/30 hover:border-cyan-400 transition-all flex items-center justify-between group shadow-md"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
-                  <Star size={16} fill="currentColor" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
-                    Khám phá Database Cầu thủ & Wonderkids
-                  </div>
-                  <div className="text-[11px] text-violet-300/70">
-                    Tra cứu PA, CA, mức giá và chỉ số FM26
-                  </div>
-                </div>
+          {/* Right: Starter Pack Mods + Quick Category Armory */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-4">
+            {/* Essential Starter Mods List */}
+            <div className="bg-[#FAFBFC] border border-slate-200/90 rounded-lg p-4 flex-1 flex flex-col justify-between shadow-sm">
+              <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-200">
+                <h2 className="font-display font-bold text-lg uppercase tracking-wide text-[#0F172A]">
+                  Gói Mod Thiết Yếu (Starter Pack)
+                </h2>
+                <span className="text-[11px] font-mono font-semibold text-[#2563EB]">Tải nhanh 1-Click</span>
               </div>
-              <ArrowRight size={15} className="text-cyan-400 group-hover:translate-x-1 transition-transform" />
+
+              <div className="divide-y divide-slate-200/80">
+                {starterPack.map((mod) => {
+                  const ver = sanitizeGameVersion(mod.version);
+                  const prov = getProviderName(mod.downloadLink);
+                  return (
+                    <div
+                      key={mod.id || mod.title}
+                      onClick={() => handleOpenItem(mod)}
+                      className="py-2.5 flex items-center justify-between gap-3 cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-14 h-11 rounded overflow-hidden shrink-0 bg-[#E8EEF5] border border-slate-200">
+                          <img
+                            src={mod.image}
+                            alt={mod.title}
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                            <span className="font-semibold text-[#2563EB] uppercase">{mod.category}</span>
+                            {ver && (
+                              <>
+                                <span aria-hidden="true" className="text-slate-300">·</span>
+                                <span className="font-mono font-semibold text-[#0F172A]">{ver}</span>
+                              </>
+                            )}
+                            {prov && (
+                              <>
+                                <span aria-hidden="true" className="text-slate-300">·</span>
+                                <span className="truncate">{prov}</span>
+                              </>
+                            )}
+                          </div>
+                          <h3 className="font-display font-bold text-[15px] text-[#0F172A] group-hover:text-[#2563EB] transition-colors truncate">
+                            {mod.title}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownloadItem(mod);
+                        }}
+                        className="shrink-0 p-2 rounded-md bg-[#F1F4F8] hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-slate-200 transition-colors"
+                        title={`Tải về ${mod.title}`}
+                      >
+                        <Download size={14} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
+            {/* Quick Armory Category Shortcuts */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {quickShortcuts.map(({ cat, label, sub }) => {
+                const isDb = cat === 'Database cầu thủ';
+                const count = isDb ? 'CA/PA' : countByCat(cat);
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => navigate(`/${toSlug(cat)}`)}
+                    className="text-left p-3 rounded-md bg-[#FAFBFC] hover:bg-white border border-slate-200/90 hover:border-[#2563EB]/45 transition-colors group shadow-sm"
+                  >
+                    <div className="flex items-center justify-between gap-1 mb-0.5">
+                      <span className="font-display font-bold text-sm uppercase tracking-wide text-[#0F172A] group-hover:text-[#2563EB] transition-colors truncate">
+                        {label}
+                      </span>
+                      {isDb ? (
+                        <Database size={12} className="text-[#B45309] shrink-0" />
+                      ) : (
+                        <span className="text-[11px] font-mono tabular-nums text-[#2563EB] font-semibold">
+                          {count}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">{sub}</div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-
         </div>
 
+        {/* Full-Width 3-Step Quick Install Guide Strip (Compact & Interactive) */}
+        <div className="mt-6 bg-[#FAFBFC] border border-slate-200/90 rounded-lg overflow-hidden shadow-sm">
+          <div className="px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+              <span className="font-display font-bold text-sm uppercase tracking-wide text-[#B45309]">
+                Hướng dẫn cài Mod FM27 chuẩn:
+              </span>
+              <span className="text-slate-700">
+                <strong className="font-mono text-[#2563EB] mr-1">01.</strong> Thoát game &amp; giải nén pack
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline text-slate-300">→</span>
+              <span className="text-slate-700">
+                <strong className="font-mono text-[#2563EB] mr-1">02.</strong> Chép vào Football Manager 27 (đúng loại mod)
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline text-slate-300">→</span>
+              <span className="text-slate-700">
+                <strong className="font-mono text-[#2563EB] mr-1">03.</strong> Mở FM27 &amp; kiểm tra hiển thị
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowQuickGuide(prev => !prev)}
+              className="shrink-0 bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors self-start lg:self-auto whitespace-nowrap"
+            >
+              <FolderCheck size={14} />
+              <span>{showQuickGuide ? 'Thu gọn đường dẫn' : 'Xem hướng dẫn cài từng loại Mod'}</span>
+              <ArrowRight size={13} className={`transition-transform ${showQuickGuide ? 'rotate-90' : ''}`} />
+            </button>
+          </div>
+
+          {showQuickGuide && (
+            <div className="p-4 pt-3 border-t border-slate-200 bg-[#F1F4F8] space-y-3">
+              <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                <span className="text-slate-600 mr-1 font-medium">Chọn loại Mod muốn cài:</span>
+                {['Face', 'Logo', 'Kits', 'Tactics', 'Database', 'Mods', 'Skin', 'Việt hóa', 'Tools'].map(cat => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setQuickGuideCat(cat)}
+                    className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      quickGuideCat === cat
+                        ? 'bg-[#2563EB] text-white'
+                        : 'bg-[#FAFBFC] text-slate-600 hover:text-[#0F172A] border border-slate-200'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+              <InstallPathHelper category={quickGuideCat} version="FM27" />
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

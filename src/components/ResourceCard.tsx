@@ -1,5 +1,5 @@
 import { useState, memo, type MouseEvent } from 'react';
-import { Download, Eye, Calendar, User, Heart, Coffee, Edit, Newspaper, BookOpen, ArrowRight, Flame, Copy, Trash2 } from 'lucide-react';
+import { Download, Eye, Heart, Coffee, Edit, ArrowRight, Copy, Trash2, BookOpen } from 'lucide-react';
 import { type ResourceItem } from '../types';
 import { getProviderName, sanitizeGameVersion } from '../utils';
 
@@ -57,98 +57,59 @@ const ResourceCard = memo(function ResourceCard({
   };
 
   const displayVersion = sanitizeGameVersion(item.version);
-  const isFm27 = displayVersion === 'FM27';
-  const isFm26 = displayVersion === 'FM26';
   const providerName = getProviderName(item.downloadLink);
-
   const isArticle = item.category === 'Bài viết';
   const isGuide = item.category === 'Guide';
   const hasDownload = Boolean(item.downloadLink && item.downloadLink.trim() !== '' && item.downloadLink !== '#');
 
-  // Detect tactical formation (e.g. 4-2-3-1, 4-3-3, 3-4-2-1)
   const formationMatch = item.title.match(/(\d-\d-\d-\d|\d-\d-\d)/);
   const formation = formationMatch ? formationMatch[0] : null;
 
   return (
-    <div
-      className={`group relative flex flex-col bg-[#1c133a] hover:bg-[#231846] rounded-2xl border transition-[transform,border-color,background-color] duration-200 transform-gpu card-optimize hover:-translate-y-1 overflow-hidden h-full cursor-pointer ${
-        isArticle
-          ? 'border-cyan-500/30 hover:border-cyan-400/70 ring-1 ring-cyan-500/20'
-          : isGuide
-            ? 'border-amber-500/30 hover:border-amber-400/70 ring-1 ring-amber-500/20'
-            : isFm27
-              ? 'border-emerald-500/40 hover:border-emerald-400/80 ring-1 ring-emerald-500/30'
-              : isFm26 
-                ? 'border-violet-500/30 hover:border-cyan-400/60 ring-1 ring-violet-500/20' 
-                : 'border-violet-500/20 hover:border-violet-400/50'
+    <article
+      className={`group relative flex flex-col bg-[#FAFBFC] hover:bg-white rounded-md border border-slate-200/90 hover:border-[#2563EB]/45 shadow-sm transition-colors duration-150 card-optimize overflow-hidden h-full cursor-pointer ${
+        item.isHot ? 'border-t-2 border-t-[#D97706]' : ''
       }`}
       onClick={() => onViewDetail(item)}
     >
-      {/* === IMAGE SECTION === */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-[#241846]">
-        {/* Badges Overlay */}
-        <div className="absolute top-3 left-3 z-20 flex flex-wrap gap-1.5 items-center">
-          {isArticle ? (
-            <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-lg shadow-md border border-cyan-400/40 flex items-center gap-1">
-              <Newspaper size={11} className="text-cyan-200" /> BÀI VIẾT
-            </span>
-          ) : isGuide ? (
-            <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-lg shadow-md border border-amber-400/40 flex items-center gap-1">
-              <BookOpen size={11} className="text-amber-200" /> GUIDE
-            </span>
-          ) : (
-            <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#130d25]/90 backdrop-blur-md text-violet-200 rounded-lg border border-violet-400/30 shadow-sm">
-              {item.category}
-            </span>
-          )}
-
-          {formation && (
-            <span className="px-2 py-1 text-[10px] font-black uppercase bg-[#0f172a]/90 text-emerald-300 rounded-lg border border-emerald-500/40 shadow-sm flex items-center gap-1 font-mono">
-              ⚽ {formation}
-            </span>
-          )}
-
-          {item.isHot && (
-            <span className="px-2 py-1 text-[10px] font-extrabold uppercase bg-gradient-to-r from-amber-500 to-rose-500 text-white rounded-lg shadow-md flex items-center gap-1 animate-pulse">
-              <Flame size={11} /> HOT
-            </span>
-          )}
-        </div>
-
-        {/* Admin Quick Action Group */}
+      {/* Thumbnail */}
+      <div className="relative aspect-[16/10] overflow-hidden bg-[#E8EEF5] border-b border-slate-200">
         {isAdmin && (
-          <div className="absolute top-3 right-12 z-20 flex items-center gap-1.5 opacity-95 group-hover:opacity-100 transition-opacity">
+          <div className="absolute top-2.5 right-11 z-20 flex items-center gap-1">
             {onDuplicate && (
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDuplicate(item);
                 }}
-                className="p-1.5 rounded-full bg-[#130d25]/90 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-400/40 backdrop-blur-md transition-all shadow-md hover:scale-110"
-                title="Nhân đôi bài viết này"
+                className="p-1.5 rounded bg-white/95 hover:bg-[#2563EB] text-slate-700 hover:text-white border border-slate-200 shadow-sm transition-colors"
+                title="Nhân đôi bài viết"
               >
                 <Copy size={13} />
               </button>
             )}
             {onEdit && (
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onEdit(item);
                 }}
-                className="p-1.5 rounded-full bg-[#130d25]/90 hover:bg-violet-600 text-violet-300 hover:text-white border border-violet-400/40 backdrop-blur-md transition-all shadow-md hover:scale-110"
-                title="Chỉnh sửa bài viết"
+                className="p-1.5 rounded bg-white/95 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 shadow-sm transition-colors"
+                title="Chỉnh sửa"
               >
                 <Edit size={13} />
               </button>
             )}
             {onDelete && item.id && (
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete(item.id!);
                 }}
-                className="p-1.5 rounded-full bg-[#130d25]/90 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-400/40 backdrop-blur-md transition-all shadow-md hover:scale-110"
+                className="p-1.5 rounded bg-white/95 hover:bg-rose-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm transition-colors"
                 title="Xóa bài viết"
               >
                 <Trash2 size={13} />
@@ -157,174 +118,162 @@ const ResourceCard = memo(function ResourceCard({
           </div>
         )}
 
-        {/* Nút Like nổi */}
+        {/* Favorite Button */}
         <button
+          type="button"
           onClick={handleLikeClick}
-          className={`absolute top-3 right-3 z-20 p-2 rounded-full transition-all duration-300 backdrop-blur-md border ${
+          className={`absolute top-2.5 right-2.5 z-20 p-1.5 rounded transition-colors border shadow-sm ${
             liked
-              ? 'bg-rose-500 text-white border-rose-400 shadow-lg scale-110'
-              : 'bg-[#130d25]/60 text-white/80 border-violet-400/20 hover:bg-rose-500 hover:text-white'
+              ? 'bg-rose-600 text-white border-rose-500'
+              : 'bg-white/95 text-slate-600 border-slate-200 hover:text-rose-600'
           }`}
-          title={liked ? "Đã thích" : "Yêu thích"}
+          title={liked ? 'Đã thích' : 'Yêu thích'}
         >
-          <Heart size={15} fill={liked ? "currentColor" : "none"} />
+          <Heart size={14} fill={liked ? 'currentColor' : 'none'} />
         </button>
 
-        {/* Ảnh với hiệu ứng Zoom và tải ngầm mượt mà */}
         <img
           src={item.image}
           alt={item.title}
+          referrerPolicy="no-referrer"
           loading="lazy"
           decoding="async"
-          onError={(e) => { 
+          onError={(e) => {
             e.currentTarget.style.display = 'none';
             const parent = e.currentTarget.parentElement;
             if (parent) {
-              parent.classList.add('bg-gradient-to-br', 'from-violet-950', 'to-slate-950');
+              parent.classList.add('bg-gradient-to-br', 'from-slate-200', 'to-slate-100');
             }
           }}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
-
-        {/* Gradient Overlay để text dễ đọc */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1e153c] via-transparent to-transparent opacity-80"></div>
       </div>
 
-      {/* === CONTENT SECTION === */}
-      <div className="flex flex-col p-4 sm:p-5 flex-grow gap-2.5">
-        {/* Meta Info */}
-        <div className="flex items-center justify-between text-xs text-violet-300/80">
-          <div className="flex items-center gap-1.5">
-            {displayVersion ? (
-              <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
-                isFm27
-                  ? 'bg-emerald-600/30 text-emerald-300 border-emerald-400/50 shadow-sm shadow-emerald-500/20'
-                  : isFm26 
-                    ? 'bg-violet-600/30 text-cyan-300 border-cyan-400/40' 
-                    : 'bg-violet-950/60 text-violet-300 border-violet-500/30'
-              }`}>
-                {displayVersion}
-              </span>
-            ) : null}
-            <span className="flex items-center gap-1 text-[11px] text-slate-400">
-              <Calendar size={12} /> {item.date}
+      {/* Content Body */}
+      <div className="flex flex-col p-5 flex-grow gap-2.5">
+        {/* Clean Unboxed Metadata Line */}
+        <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-1.5 min-w-0 truncate">
+            <span className={`font-mono font-bold uppercase tracking-wider text-[11px] ${
+              isGuide ? 'text-[#B45309]' : 'text-[#2563EB]'
+            }`}>
+              {item.category}
             </span>
+            {displayVersion && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="font-mono text-[11px] text-[#0F172A] font-semibold">{displayVersion}</span>
+              </>
+            )}
+            {formation && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="font-mono text-[11px] text-[#2563EB] font-semibold">{formation}</span>
+              </>
+            )}
           </div>
-
-          <div className="flex items-center gap-1 text-[11px] text-slate-400 truncate max-w-[120px]">
-            <User size={12} /> <span className="truncate">{item.author}</span>
-          </div>
+          {item.isHot && (
+            <span className="text-[11px] font-mono font-semibold text-[#B45309] shrink-0">Nổi bật</span>
+          )}
         </div>
 
-        {/* Tiêu đề */}
-        <h3 className="text-base sm:text-lg font-black text-white group-hover:text-cyan-300 transition-colors line-clamp-2 leading-snug font-display">
+        {/* Athletic Display Title */}
+        <h3 className="text-xl font-display font-bold uppercase tracking-tight text-[#0F172A] group-hover:text-[#2563EB] transition-colors line-clamp-2 leading-[1.15]">
           {item.title}
         </h3>
 
-        {/* Đoạn trích dẫn tóm tắt */}
+        {/* Summary or Install Brief */}
         {item.summary ? (
-          <p className="text-xs text-violet-200/70 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
             {item.summary.replace(/<[^>]*>/g, '')}
           </p>
         ) : item.instructions ? (
-          <p className="text-xs text-slate-400/80 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
             {item.instructions.replace(/<[^>]*>/g, '')}
           </p>
         ) : null}
 
-        {/* Provider Tag hoặc Thời lượng đọc */}
-        <div className="flex items-center justify-between mt-auto pt-2 border-t border-violet-500/15 text-xs">
-          <div className="flex items-center gap-2.5 text-violet-300/70 font-mono text-[11px]">
+        {/* Meta Stats + Byline */}
+        <div className="flex items-center justify-between mt-auto pt-3 border-t border-slate-200/80 text-[11px] text-slate-500">
+          <div className="flex items-center gap-3 font-mono tabular-nums">
             <span className="flex items-center gap-1" title="Lượt xem">
               <Eye size={12} /> {(item.views || 0).toLocaleString()}
             </span>
             <span className="flex items-center gap-1" title="Yêu thích">
-              <Heart size={12} className={liked ? 'text-rose-400' : ''} fill={liked ? 'currentColor' : 'none'} />
+              <Heart size={12} className={liked ? 'text-rose-500' : ''} fill={liked ? 'currentColor' : 'none'} />
               {(item.likes || 0) + (liked ? 1 : 0)}
             </span>
           </div>
 
-          {isArticle || isGuide ? (
-            <span className="text-[11px] font-semibold text-cyan-400">
-              {item.readTime || '4 phút đọc'}
-            </span>
-          ) : providerName ? (
-            <span className="text-[11px] font-bold text-violet-300 uppercase px-2 py-0.5 rounded bg-violet-950/60 border border-violet-500/20">
-              {providerName}
-            </span>
-          ) : null}
+          <span className="truncate max-w-[140px] text-slate-600 font-medium">
+            {isArticle || isGuide ? (item.readTime || item.author) : (providerName || item.author)}
+          </span>
         </div>
 
-        {/* === ACTION BUTTONS === */}
-        <div className="grid grid-cols-12 gap-2 pt-2">
-          {/* Nút ủng hộ */}
+        {/* Action Row: Download First + Guide + Donate */}
+        <div className="flex items-center gap-2 pt-2">
           <button
             onClick={handleDonateClick}
             type="button"
-            className="col-span-3 sm:col-span-4 bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-black border border-amber-500/30 hover:border-amber-400 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-sm"
+            className="p-2 rounded-md bg-[#F1F4F8] hover:bg-[#D97706] text-[#B45309] hover:text-white border border-slate-200 text-xs font-semibold transition-colors flex items-center justify-center shrink-0"
             title="Ủng hộ tác giả"
           >
-            <Coffee size={13} />
-            <span className="hidden sm:inline">Ủng hộ</span>
+            <Coffee size={14} />
           </button>
 
-          {/* Nút Đọc bài viết HOẶC Tải về */}
-          {isArticle ? (
-            <button
-              onClick={() => onViewDetail(item)}
-              type="button"
-              className="col-span-9 sm:col-span-8 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white py-2 px-3 rounded-xl text-xs font-extrabold transition-all shadow-md shadow-cyan-600/30 flex items-center justify-center gap-1.5 border border-cyan-400/40"
-            >
-              <Newspaper size={13} />
-              <span>ĐỌC BÀI VIẾT</span>
-              <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-            </button>
+          {hasDownload ? (
+            <>
+              <button
+                onClick={handleDownloadClick}
+                type="button"
+                className="flex-1 bg-[#2563EB] hover:bg-[#1D4ED8] text-white py-2 px-3 rounded-md text-xs font-bold transition-colors flex items-center justify-center gap-1.5 min-w-0"
+              >
+                <Download size={13} className="shrink-0" />
+                <span className="truncate">Tải về {providerName ? `(${providerName})` : ''}</span>
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onViewDetail(item);
+                }}
+                type="button"
+                className="px-3 py-2 rounded-md bg-[#F1F4F8] hover:bg-[#E2E8F0] text-[#0F172A] border border-slate-200 text-xs font-semibold transition-colors shrink-0"
+                title="Xem hướng dẫn cài đặt chi tiết"
+              >
+                Hướng dẫn
+              </button>
+            </>
           ) : isGuide ? (
             <button
               onClick={() => onViewDetail(item)}
               type="button"
-              className="col-span-9 sm:col-span-8 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white py-2 px-3 rounded-xl text-xs font-extrabold transition-all shadow-md shadow-amber-600/30 flex items-center justify-center gap-1.5 border border-amber-400/40"
+              className="flex-1 bg-[#F1F4F8] hover:bg-[#D97706] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#D97706] py-2 px-3 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
             >
               <BookOpen size={13} />
-              <span>XEM CẨM NANG</span>
-              <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+              <span>Xem hướng dẫn</span>
             </button>
-          ) : hasDownload ? (
+          ) : isArticle ? (
             <button
-              onClick={handleDownloadClick}
+              onClick={() => onViewDetail(item)}
               type="button"
-              className="col-span-9 sm:col-span-8 bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white py-2 px-3 rounded-xl text-xs font-extrabold transition-all shadow-md shadow-violet-600/30 flex items-center justify-center gap-1.5 border border-violet-400/30"
+              className="flex-1 bg-[#F1F4F8] hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#2563EB] py-2 px-3 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
             >
-              <Download size={13} className="text-cyan-300" />
-              <span className="truncate">TẢI VỀ {providerName ? `(${providerName.toUpperCase()})` : ''}</span>
+              <span>Đọc phân tích</span>
+              <ArrowRight size={13} />
             </button>
           ) : (
             <button
               onClick={() => onViewDetail(item)}
               type="button"
-              className="col-span-9 sm:col-span-8 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white py-2 px-3 rounded-xl text-xs font-extrabold transition-all shadow-md shadow-violet-600/30 flex items-center justify-center gap-1.5 border border-violet-400/30"
+              className="flex-1 bg-[#F1F4F8] hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#2563EB] py-2 px-3 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
             >
-              <span>XEM CHI TIẾT</span>
+              <span>Xem chi tiết</span>
               <ArrowRight size={13} />
-            </button>
-          )}
-
-          {/* Nút Admin Edit nếu có */}
-          {onEdit && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit(item);
-              }}
-              className="absolute bottom-2 right-2 p-1.5 bg-[#120a26] hover:bg-violet-900/60 rounded-lg text-slate-400 hover:text-white border border-violet-500/20 transition-all opacity-0 group-hover:opacity-100"
-              title="Chỉnh sửa (Admin)"
-            >
-              <Edit size={12} />
             </button>
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 });
 

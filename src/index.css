@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -12,98 +12,75 @@ html {
 }
 
 body {
-  background-color: #0d071d;
-  color: #f3f4f6;
+  background-color: #F1F4F8;
+  color: #0F172A;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  letter-spacing: 0.005em;
 }
 
-/* Isolated GPU-accelerated background - NEVER re-rasterizes on scroll */
-.stadium-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-color: #0d071d;
-  background-image: 
-    radial-gradient(circle at 50% -10%, rgba(139, 92, 246, 0.18) 0%, transparent 60%),
-    radial-gradient(circle at 90% 25%, rgba(6, 182, 212, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 10% 65%, rgba(124, 58, 237, 0.14) 0%, transparent 50%),
-    radial-gradient(circle at 80% 90%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
-  transform: translateZ(0);
-  will-change: transform;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* Headings in Outfit with FM tracking (only balance top h1 to avoid layout thrashing) */
-h1 {
-  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+/* Athletic Gaming Display Headings */
+h1, h2, h3, .font-display {
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
   text-wrap: balance;
 }
 
-h2, h3, h4, .font-display {
-  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+/* Subtle tactical grid pattern (pure CSS, zero blur, soft light contrast) */
+.tactical-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-/* Performance optimization: Content visibility for smooth list scrolling */
+/* Tabular numbers for aligned stats, counts, and tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lightweight GPU optimization for long lists without blur overhead */
 .card-optimize {
   content-visibility: auto;
-  contain-intrinsic-size: 1px 420px;
-  transform: translateZ(0);
+  contain-intrinsic-size: 1px 360px;
 }
 
-/* Drop-cap for editorial articles */
-.article-drop-cap::first-letter {
-  font-family: 'Outfit', sans-serif;
-  font-size: 3.5rem;
-  line-height: 0.85;
-  float: left;
-  margin-top: 0.15rem;
-  margin-right: 0.75rem;
-  font-weight: 800;
-  color: #22d3ee;
-}
-
-/* FM26 Glass Card Utility */
-.fm-card {
-  background: rgba(26, 16, 48, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(168, 85, 247, 0.22);
-}
-
-.fm-card:hover {
-  border-color: rgba(34, 211, 238, 0.5);
-  box-shadow: 0 10px 30px -5px rgba(124, 58, 237, 0.28);
-}
-
-/* Custom FM26 modern scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0d071d;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #2b1a52;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #7c3aed;
-}
-
-/* Hide scrollbar utility */
+/* Hide scrollbars cleanly for horizontal tabs on mobile */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Soft Light Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F4F8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2563EB;
 }

@@ -267,28 +267,79 @@ export default function App() {
     }
   };
 
-  // 4. Filter Logic
+  // 4. Version counts calculation for the current category and search term
+  const versionCounts = useMemo(() => {
+    const counts: Record<GameVersion, number> = {
+      'All': 0,
+      'FM27': 0,
+      'FM26': 0,
+      'FM24': 0,
+      'FM23': 0,
+      'FM Cũ hơn': 0
+    };
+
+    items.forEach(item => {
+      const matchesCategory = selectedCategory === 'All' 
+        || selectedCategory === 'FM Version'
+        || item.category === selectedCategory 
+        || (item.tags && item.tags.includes(selectedCategory));
+      const matchesSearch = !searchTerm || item.title.toLowerCase().includes(searchTerm.toLowerCase()) || item.author.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      if (!matchesCategory || !matchesSearch) return;
+
+      counts['All']++;
+
+      const v = item.version;
+      const titleAndTags = (item.title + ' ' + (item.tags || []).join(' ')).toLowerCase();
+
+      // Check FM27
+      if (v === 'FM27' || titleAndTags.includes('fm27') || v === 'All' || !v) counts['FM27']++;
+      // Check FM26
+      if (v === 'FM26' || titleAndTags.includes('fm26') || v === 'All' || !v) counts['FM26']++;
+      // Check FM24
+      if (v === 'FM24' || titleAndTags.includes('fm24') || v === 'All' || !v) counts['FM24']++;
+      // Check FM23
+      if (v === 'FM23' || titleAndTags.includes('fm23') || v === 'All' || !v) counts['FM23']++;
+      // Check FM Cũ hơn
+      if (v === 'FM Cũ hơn' || /fm(22|21|20|19|18|17|cũ)/i.test(titleAndTags) || (v && v !== 'FM27' && v !== 'FM26' && v !== 'FM24' && v !== 'FM23' && v !== 'All')) {
+        counts['FM Cũ hơn']++;
+      }
+    });
+
+    return counts;
+  }, [items, selectedCategory, searchTerm]);
+
+  // 5. Filter Logic
   const filteredItems = items.filter(item => {
-    const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory || (item.tags && item.tags.includes(selectedCategory));
-    const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) || item.author.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === 'All' 
+      || selectedCategory === 'FM Version'
+      || item.category === selectedCategory 
+      || (item.tags && item.tags.includes(selectedCategory));
+    const matchesSearch = !searchTerm || item.title.toLowerCase().includes(searchTerm.toLowerCase()) || item.author.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesVersion = (() => {
       if (filterVersion === 'All') return true;
       const v = item.version;
-      if (!v || v === 'All') return true;
+      const titleAndTags = (item.title + ' ' + (item.tags || []).join(' ')).toLowerCase();
+
       if (filterVersion === 'FM Cũ hơn') {
-        return v === 'FM Cũ hơn' || (v !== 'FM27' && v !== 'FM26' && v !== 'FM24' && v !== 'FM23');
+        if (v === 'FM Cũ hơn') return true;
+        if (/fm(22|21|20|19|18|17|cũ)/i.test(titleAndTags)) return true;
+        if (v && v !== 'FM27' && v !== 'FM26' && v !== 'FM24' && v !== 'FM23' && v !== 'All') return true;
+        return false;
       }
-      return v === filterVersion || (item.tags && item.tags.some(t => t.toLowerCase() === filterVersion.toLowerCase()));
+
+      if (v === filterVersion) return true;
+      if (item.tags && item.tags.some(t => t.toLowerCase() === filterVersion.toLowerCase())) return true;
+      if (titleAndTags.includes(filterVersion.toLowerCase())) return true;
+      if (!v || v === 'All') return true;
+      return false;
     })();
     return matchesCategory && matchesSearch && matchesVersion;
   });
 
   return (
-    <div className="min-h-screen bg-[#0d071d] font-sans text-slate-100 flex flex-col selection:bg-violet-600 selection:text-white relative">
-      {/* High-Performance Fixed Background Layer */}
-      <div className="stadium-bg" aria-hidden="true" />
-
-      {/* Header luôn hiển thị */}
+    <div className="min-h-screen bg-[#F1F4F8] font-sans text-[#0F172A] flex flex-col selection:bg-[#2563EB] selection:text-white">
+      {/* Header */}
       <Header 
         selectedCategory={selectedCategory} 
         searchTerm={searchTerm} setSearchTerm={setSearchTerm}
@@ -298,8 +349,8 @@ export default function App() {
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
       />
       {permissionError && (
-        <div className="bg-rose-500/10 border-b border-rose-500/30 p-3 text-rose-300 flex items-center justify-center gap-2 text-xs font-medium">
-          <AlertTriangle className="text-rose-400 shrink-0" size={16} /> 
+        <div className="bg-rose-50 border-b border-rose-200 p-3 text-rose-700 flex items-center justify-center gap-2 text-xs font-medium">
+          <AlertTriangle className="text-rose-600 shrink-0" size={16} /> 
           <span>Không thể kết nối với Firestore. Vui lòng kiểm tra quyền truy cập hoặc kết nối mạng.</span>
         </div>
       )}
@@ -323,78 +374,73 @@ export default function App() {
         {/* Route 2: Trang Chủ (Mặc định) - Hiển thị danh sách */}
         <Route path="/*" element={
           <>
-            <Hero items={items} onViewDetail={handleViewDetail} selectedCategory={selectedCategory} />
-            <main id="resource-list-section" className="flex-grow container mx-auto px-4 py-8 md:py-12">
+            <Hero
+              items={items}
+              onViewDetail={handleViewDetail}
+              onDownload={(item) => setSafetyModalItem(item)}
+              selectedCategory={selectedCategory}
+            />
+            <main id="resource-list-section" className="flex-grow container mx-auto px-4 sm:px-6 pt-6 pb-14">
               
               {/* Nếu người dùng chọn tab "Database cầu thủ" */}
               {selectedCategory === 'Database cầu thủ' ? (
                 <PlayerDatabaseView isAdmin={isAdmin || false} onLoginClick={() => setShowLogin(true)} />
               ) : (
                 <>
-                  {/* Filter & Section Bar (Khôi phục hiển thị ban đầu) */}
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 pb-5 border-b border-violet-500/20 gap-4">
+                  {/* Version & Armory Filter Ribbon */}
+                  <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 pb-5 border-b border-slate-200 gap-4">
                     <div>
-                      <div className="flex items-center gap-3">
-                        <span className="w-2 h-8 bg-gradient-to-b from-violet-500 via-purple-500 to-cyan-400 rounded-full block shadow-[0_0_12px_rgba(139,92,246,0.6)]"></span>
-                        <div>
-                          <h3 className="text-2xl sm:text-3xl font-black text-white font-display tracking-tight flex items-center gap-2">
-                            {selectedCategory === 'All' 
-                              ? 'Tất cả tài nguyên & Bài viết' 
-                              : selectedCategory === 'Bài viết'
-                                ? 'Bài viết & Tin tức Football Manager'
-                                : selectedCategory === 'Guide'
-                                  ? 'Guide của tôi & Cẩm nang chơi FM'
-                                  : selectedCategory}
-                          </h3>
-                          <p className="text-xs text-slate-400 mt-1">
-                            {selectedCategory === 'Bài viết'
-                              ? 'Tin tức game, phân tích chuyển nhượng, match engine, đánh giá Wonderkids và cập nhật mới'
+                      <h2 className="text-2xl sm:text-3xl font-display font-extrabold uppercase tracking-tight text-[#0F172A]">
+                        {selectedCategory === 'All' 
+                          ? 'Thư viện Tài nguyên Football Manager' 
+                          : selectedCategory === 'FM Version'
+                            ? 'Tài nguyên theo phiên bản Football Manager'
+                            : selectedCategory === 'Bài viết'
+                              ? 'Bài viết & Phân tích chuyên sâu'
                               : selectedCategory === 'Guide'
-                                ? 'Cẩm nang hướng dẫn chiến thuật, mẹo đào tạo trẻ và kinh nghiệm chơi FM đỉnh cao'
-                                : selectedCategory === 'All'
-                                  ? 'Khám phá bài viết, cẩm nang guide, mod đồ họa và tactics mới nhất từ cộng đồng'
-                                  : `Kho tài nguyên ${selectedCategory} cho Football Manager`}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Version Pill Filter */}
-                      <div className="flex items-center gap-2 mt-4 flex-wrap">
-                        <span className="text-xs text-violet-300/70 uppercase font-bold tracking-wider mr-1">Phiên bản:</span>
-                        {GAME_VERSIONS.map(ver => {
-                          const isSelected = filterVersion === ver;
-                          const isFm27 = ver === 'FM27';
-                          const isFm26 = ver === 'FM26';
-                          return (
-                            <button 
-                              key={ver} 
-                              onClick={() => setFilterVersion(ver)} 
-                              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                                isSelected 
-                                  ? isFm27
-                                    ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-500 text-white shadow-md shadow-emerald-600/30 border border-emerald-400'
-                                    : isFm26
-                                      ? 'bg-gradient-to-r from-violet-600 via-purple-600 to-cyan-500 text-white shadow-md shadow-violet-600/30 border border-violet-400'
-                                      : 'bg-violet-600 text-white shadow-md shadow-violet-600/30 border border-violet-400'
-                                  : isFm27
-                                    ? 'bg-[#122327] text-emerald-300 border border-emerald-500/30 hover:bg-emerald-950/60 hover:text-white'
-                                    : 'bg-[#1c1439] text-slate-300 border border-violet-500/20 hover:bg-violet-900/30 hover:text-white'
-                              }`}
-                            >
-                              {isFm27 && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>}
-                              {isFm26 && <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-pulse"></span>}
-                              {ver === 'All' ? 'TẤT CẢ' : ver === 'FM Cũ hơn' ? 'CŨ HƠN (<=FM22)' : ver}
-                            </button>
-                          );
-                        })}
-                      </div>
+                                ? 'Cẩm nang & Guide Huấn luyện'
+                                : `Chuyên mục ${selectedCategory}`}
+                      </h2>
+                      <p className="text-xs text-slate-600 mt-1">
+                        {selectedCategory === 'FM Version'
+                          ? 'Lọc tài nguyên, mod đồ họa, tactics và việt hóa theo từng phiên bản FM'
+                          : selectedCategory === 'Bài viết'
+                            ? 'Tin tức game, phân tích chuyển nhượng, match engine và đánh giá Wonderkids'
+                            : selectedCategory === 'Guide'
+                              ? 'Hướng dẫn chiến thuật, đào tạo trẻ và kinh nghiệm cầm quân thực chiến'
+                              : selectedCategory === 'All'
+                                ? 'Chọn phiên bản FM bạn đang chơi để lọc nhanh gói mod tương thích'
+                                : `Kho tài nguyên ${selectedCategory} được kiểm duyệt an toàn kèm hướng dẫn`}
+                      </p>
                     </div>
 
-                    {/* Counter Tag */}
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-violet-300 bg-[#1e153c] px-3.5 py-1.5 rounded-xl border border-violet-500/25 shadow-sm font-display">
-                        {isLoading ? 'Đang tải...' : `${filteredItems.length} mục`}
-                      </span>
+                    {/* Version Segmented Filter */}
+                    <div className="flex items-center gap-1.5 flex-wrap bg-[#FAFBFC] p-1 rounded-md border border-slate-200 shadow-sm">
+                      <span className="text-[11px] text-slate-500 font-mono uppercase px-2">Phiên bản:</span>
+                      {GAME_VERSIONS.map(ver => {
+                        const isSelected = filterVersion === ver;
+                        const count = versionCounts[ver] || 0;
+
+                        return (
+                          <button 
+                            key={ver} 
+                            type="button"
+                            onClick={() => setFilterVersion(ver)} 
+                            className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                              isSelected 
+                                ? 'bg-[#2563EB] text-white font-bold'
+                                : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-100'
+                            }`}
+                          >
+                            <span>{ver === 'All' ? 'Tất cả' : ver === 'FM Cũ hơn' ? 'Cũ hơn' : ver}</span>
+                            <span className={`text-[10px] font-mono tabular-nums ${
+                              isSelected ? 'text-white/85' : 'text-slate-400'
+                            }`}>
+                              {count}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -402,6 +448,7 @@ export default function App() {
                     isLoading={isLoading} 
                     items={filteredItems} 
                     isAdmin={isAdmin || false}
+                    selectedCategory={selectedCategory}
                     onEdit={(item) => { setEditingItem(item); setIsEditModalOpen(true); }}
                     onDuplicate={handleDuplicateItem}
                     onDelete={handleDeleteItem} 
@@ -410,6 +457,8 @@ export default function App() {
                     onDonate={(item) => setDonateItem(item)}
                     onDownload={(item) => setSafetyModalItem(item)}
                     onAddNew={() => { setEditingItem(null); setIsEditModalOpen(true); }}
+                    filterVersion={filterVersion}
+                    onResetVersion={() => setFilterVersion('All')}
                   />
                 </>
               )}
@@ -444,29 +493,31 @@ export default function App() {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#1e143b] text-white px-4 py-3 rounded-2xl border border-cyan-400/40 shadow-2xl shadow-cyan-950/60 backdrop-blur-xl">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0 border border-cyan-500/30">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#FAFBFC] text-[#0F172A] px-4 py-3 rounded-md border border-[#2563EB]/40 shadow-xl">
+          <div className="w-8 h-8 rounded bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
             <CheckCircle2 size={18} />
           </div>
           <div className="text-xs">
-            <p className="font-bold text-white line-clamp-1">{toastMessage.text}</p>
-            <p className="text-[11px] text-cyan-200/70">Bản sao đã được tạo với lượt xem & yêu thích đặt lại 0</p>
+            <p className="font-semibold text-[#0F172A] line-clamp-1">{toastMessage.text}</p>
+            <p className="text-[11px] text-slate-500">Bản sao đã được tạo với lượt xem &amp; yêu thích đặt lại 0</p>
           </div>
           {toastMessage.actionItem && (
             <button
+              type="button"
               onClick={() => {
                 setEditingItem(toastMessage.actionItem!);
                 setIsEditModalOpen(true);
                 setToastMessage(null);
               }}
-              className="ml-2 text-xs font-bold text-cyan-300 hover:text-white bg-cyan-950/80 hover:bg-cyan-900 px-3 py-1.5 rounded-lg border border-cyan-500/30 transition-colors whitespace-nowrap"
+              className="ml-2 text-xs font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] px-3 py-1.5 rounded transition-colors whitespace-nowrap"
             >
               Sửa ngay
             </button>
           )}
           <button
+            type="button"
             onClick={() => setToastMessage(null)}
-            className="text-slate-400 hover:text-white p-1 rounded-lg ml-1"
+            className="text-slate-400 hover:text-[#0F172A] p-1 ml-1"
           >
             ✕
           </button>
