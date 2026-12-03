@@ -38,7 +38,7 @@ export default function Hero({ items = [], onViewDetail, onDownload, selectedCat
     .slice(0, 3);
 
   const countByCat = (cat: Category) =>
-    pool.filter(i => i.category === cat || (i.tags && i.tags.includes(cat))).length;
+    pool.filter(i => i.category === cat || (Array.isArray(i.tags) && i.tags.includes(cat))).length;
 
   const quickShortcuts: { cat: Category; label: string; sub: string }[] = [
     { cat: 'Việt hóa', label: 'Việt Hóa', sub: 'Ngôn ngữ game' },

@@ -62,7 +62,7 @@ const ResourceCard = memo(function ResourceCard({
   const isGuide = item.category === 'Guide';
   const hasDownload = Boolean(item.downloadLink && item.downloadLink.trim() !== '' && item.downloadLink !== '#');
 
-  const formationMatch = item.title.match(/(\d-\d-\d-\d|\d-\d-\d)/);
+  const formationMatch = (item.title || '').match(/(\d-\d-\d-\d|\d-\d-\d)/);
   const formation = formationMatch ? formationMatch[0] : null;
 
   return (

@@ -88,7 +88,7 @@ export default function DownloadSafetyModal({ isOpen, onClose, item }: Props) {
             version={
               item.version && item.version !== 'All'
                 ? item.version
-                : item.tags?.some(t => t.toLowerCase() === 'fm27')
+                : Array.isArray(item.tags) && item.tags.some(t => typeof t === 'string' && t.toLowerCase() === 'fm27')
                   ? 'FM27'
                   : 'FM27'
             } 

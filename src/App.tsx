@@ -117,7 +117,22 @@ export default function App() {
         setPermissionError(false);
         setIsLoading(false);
         if (!snapshot.empty) {
-          const fetchedItems = snapshot.docs.map(doc => ({ id: doc.id, likes: 0, ...doc.data() } as ResourceItem));
+          const fetchedItems = snapshot.docs.map(d => {
+            const raw = (d.data() || {}) as Record<string, unknown>;
+            return {
+              id: d.id,
+              likes: 0,
+              views: 0,
+              title: '',
+              author: 'FMVN Community',
+              category: 'Mods',
+              image: '',
+              description: '',
+              date: '',
+              ...raw,
+              tags: Array.isArray(raw.tags) ? raw.tags.filter((t): t is string => typeof t === 'string') : [],
+            } as ResourceItem;
+          });
           // Sắp xếp mới nhất lên đầu
           fetchedItems.sort((a, b) => {
              const getTime = (item: ResourceItem): number => {
@@ -279,18 +294,22 @@ export default function App() {
     };
 
     items.forEach(item => {
+      const safeTags = Array.isArray(item.tags) ? item.tags : [];
+      const safeTitle = typeof item.title === 'string' ? item.title : '';
+      const safeAuthor = typeof item.author === 'string' ? item.author : '';
       const matchesCategory = selectedCategory === 'All' 
         || selectedCategory === 'FM Version'
         || item.category === selectedCategory 
-        || (item.tags && item.tags.includes(selectedCategory));
-      const matchesSearch = !searchTerm || item.title.toLowerCase().includes(searchTerm.toLowerCase()) || item.author.toLowerCase().includes(searchTerm.toLowerCase());
+        || safeTags.includes(selectedCategory);
+      const q = searchTerm.toLowerCase();
+      const matchesSearch = !searchTerm || safeTitle.toLowerCase().includes(q) || safeAuthor.toLowerCase().includes(q);
       
       if (!matchesCategory || !matchesSearch) return;
 
       counts['All']++;
 
       const v = item.version;
-      const titleAndTags = (item.title + ' ' + (item.tags || []).join(' ')).toLowerCase();
+      const titleAndTags = (safeTitle + ' ' + safeTags.join(' ')).toLowerCase();
 
       // Check FM27
       if (v === 'FM27' || titleAndTags.includes('fm27') || v === 'All' || !v) counts['FM27']++;
@@ -311,15 +330,19 @@ export default function App() {
 
   // 5. Filter Logic
   const filteredItems = items.filter(item => {
+    const safeTags = Array.isArray(item.tags) ? item.tags : [];
+    const safeTitle = typeof item.title === 'string' ? item.title : '';
+    const safeAuthor = typeof item.author === 'string' ? item.author : '';
     const matchesCategory = selectedCategory === 'All' 
       || selectedCategory === 'FM Version'
       || item.category === selectedCategory 
-      || (item.tags && item.tags.includes(selectedCategory));
-    const matchesSearch = !searchTerm || item.title.toLowerCase().includes(searchTerm.toLowerCase()) || item.author.toLowerCase().includes(searchTerm.toLowerCase());
+      || safeTags.includes(selectedCategory);
+    const q = searchTerm.toLowerCase();
+    const matchesSearch = !searchTerm || safeTitle.toLowerCase().includes(q) || safeAuthor.toLowerCase().includes(q);
     const matchesVersion = (() => {
       if (filterVersion === 'All') return true;
       const v = item.version;
-      const titleAndTags = (item.title + ' ' + (item.tags || []).join(' ')).toLowerCase();
+      const titleAndTags = (safeTitle + ' ' + safeTags.join(' ')).toLowerCase();
 
       if (filterVersion === 'FM Cũ hơn') {
         if (v === 'FM Cũ hơn') return true;
@@ -329,7 +352,7 @@ export default function App() {
       }
 
       if (v === filterVersion) return true;
-      if (item.tags && item.tags.some(t => t.toLowerCase() === filterVersion.toLowerCase())) return true;
+      if (safeTags.some(t => typeof t === 'string' && t.toLowerCase() === filterVersion.toLowerCase())) return true;
       if (titleAndTags.includes(filterVersion.toLowerCase())) return true;
       if (!v || v === 'All') return true;
       return false;

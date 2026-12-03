@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Coffee, Download, Eye, Heart, Calendar, Clock, Share2, Check, FileText, Copy, Edit } from 'lucide-react';
-import { type ResourceItem } from '../../types';
+import { type ResourceItem, type CustomItemInstallGuide } from '../../types';
 import DownloadSafetyModal from './DownloadSafetyModal';
 import InstallPathHelper from '../InstallPathHelper';
 import { getProviderName, sanitizeGameVersion } from '../../utils';
@@ -12,6 +12,7 @@ interface DetailPageProps {
   onDonate: () => void;
   onDuplicate?: (item: ResourceItem) => void;
   onEdit?: (item: ResourceItem) => void;
+  onSaveCustomGuide?: (targetItem: ResourceItem, customGuide: CustomItemInstallGuide) => Promise<void> | void;
 }
 
 export default function DetailPage({
@@ -32,7 +33,7 @@ export default function DetailPage({
   const effectiveVersion =
     displayVersion && displayVersion !== 'All'
       ? displayVersion
-      : item.tags?.some(t => t.toLowerCase() === 'fm27')
+      : Array.isArray(item.tags) && item.tags.some(t => typeof t === 'string' && t.toLowerCase() === 'fm27')
         ? 'FM27'
         : 'FM27';
   const hasDownload = Boolean(item.downloadLink && item.downloadLink.trim() !== '' && item.downloadLink !== '#');
