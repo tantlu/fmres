@@ -226,6 +226,18 @@ export default function DetailPage({
             </div>
           )}
 
+          {/* Description / Details */}
+          <div className="pt-2 bg-[#FAFBFC] p-5 sm:p-7 rounded-xl border border-slate-200 shadow-sm">
+            {item.description ? (
+              <div
+                className="prose prose-slate max-w-none text-[#334155] text-[15px] sm:text-base leading-[1.75] space-y-4 [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:font-display [&>h2]:uppercase [&>h2]:tracking-wide [&>h2]:text-[#0F172A] [&>h2]:pt-6 [&>h2]:border-t [&>h2]:border-slate-200 [&>h3]:text-lg [&>h3]:font-bold [&>h3]:text-[#0F172A] [&>blockquote]:border-y [&>blockquote]:border-slate-200 [&>blockquote]:border-l-0 [&>blockquote]:py-4 [&>blockquote]:my-5 [&>blockquote]:text-lg [&>blockquote]:text-[#0F172A] [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5 [&>p>strong]:text-[#0F172A] [&_a]:text-[#2563EB] [&_a]:underline"
+                dangerouslySetInnerHTML={{ __html: item.description }}
+              />
+            ) : (
+              <p className="text-[#64748B] italic">Đang cập nhật nội dung chi tiết...</p>
+            )}
+          </div>
+
           {/* Notes & Instructions */}
           {item.instructions && (
             <div className="p-5 rounded-xl bg-[#FAFBFC] border border-slate-200 text-xs text-[#334155] space-y-3 shadow-sm">
@@ -256,18 +268,6 @@ export default function DetailPage({
               />
             </div>
           )}
-
-          {/* Description / Details */}
-          <div className="pt-2 bg-[#FAFBFC] p-5 sm:p-7 rounded-xl border border-slate-200 shadow-sm">
-            {item.description ? (
-              <div
-                className="prose prose-slate max-w-none text-[#334155] text-[15px] sm:text-base leading-[1.75] space-y-4 [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:font-display [&>h2]:uppercase [&>h2]:tracking-wide [&>h2]:text-[#0F172A] [&>h2]:pt-6 [&>h2]:border-t [&>h2]:border-slate-200 [&>h3]:text-lg [&>h3]:font-bold [&>h3]:text-[#0F172A] [&>blockquote]:border-y [&>blockquote]:border-slate-200 [&>blockquote]:border-l-0 [&>blockquote]:py-4 [&>blockquote]:my-5 [&>blockquote]:text-lg [&>blockquote]:text-[#0F172A] [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5 [&>p>strong]:text-[#0F172A] [&_a]:text-[#2563EB] [&_a]:underline"
-                dangerouslySetInnerHTML={{ __html: item.description }}
-              />
-            ) : (
-              <p className="text-[#64748B] italic">Đang cập nhật nội dung chi tiết...</p>
-            )}
-          </div>
 
           {/* Tags */}
           {item.tags && item.tags.length > 0 && (
